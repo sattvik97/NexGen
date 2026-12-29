@@ -20,7 +20,7 @@ export const meta: Route.MetaFunction = () => {
 };
 
 export async function loader({context}: Route.LoaderArgs) {
-  context.customerAccount.handleAuthStatus();
+  await context.customerAccount.handleAuthStatus();
 
   return {};
 }
@@ -30,6 +30,12 @@ export async function action({request, context}: Route.ActionArgs) {
 
   if (request.method !== 'PUT') {
     return data({error: 'Method not allowed'}, {status: 405});
+  }
+  if (!(await customerAccount.isLoggedIn())) {
+    return data(
+      {error: 'Please sign in again to update your profile.', customer: null},
+      {status: 401},
+    );
   }
 
   const form = await request.formData();
@@ -60,6 +66,9 @@ export async function action({request, context}: Route.ActionArgs) {
     if (errors?.length) {
       throw new Error(errors[0].message);
     }
+    if (data?.customerUpdate?.userErrors?.length) {
+      throw new Error(data.customerUpdate.userErrors[0].message);
+    }
 
     if (!data?.customerUpdate?.customer) {
       throw new Error('Customer profile update failed.');
@@ -88,10 +97,9 @@ export default function AccountProfile() {
   return (
     <div className="account-profile">
       <h2>My profile</h2>
-      <br />
       <Form method="PUT">
-        <legend>Personal information</legend>
         <fieldset>
+          <legend>Personal information</legend>
           <label htmlFor="firstName">First name</label>
           <input
             id="firstName"
@@ -116,14 +124,14 @@ export default function AccountProfile() {
           />
         </fieldset>
         {action?.error ? (
-          <p>
+          <p role="alert">
             <mark>
               <small>{action.error}</small>
             </mark>
           </p>
-        ) : (
-          <br />
-        )}
+        ) : action?.customer ? (
+          <p role="status">Your profile has been updated.</p>
+        ) : null}
         <button type="submit" disabled={state !== 'idle'}>
           {state !== 'idle' ? 'Updating' : 'Update'}
         </button>

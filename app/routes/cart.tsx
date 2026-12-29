@@ -1,8 +1,14 @@
-import {useLoaderData, data, type HeadersFunction} from 'react-router';
+import {
+  useLoaderData,
+  data,
+  redirect,
+  type HeadersFunction,
+} from 'react-router';
 import type {Route} from './+types/cart';
 import type {CartQueryDataReturn} from '@shopify/hydrogen';
 import {CartForm} from '@shopify/hydrogen';
-import {CartMain} from '~/components/CartMain';
+import {ShopCart} from '~/components/ShopCart';
+import {prepareCheckout} from '~/lib/checkout';
 
 export const meta: Route.MetaFunction = () => {
   return [{title: `Cart | NexGen Toys`}];
@@ -14,6 +20,20 @@ export async function action({request, context}: Route.ActionArgs) {
   const {cart} = context;
 
   const formData = await request.formData();
+
+  if (formData.get('intent') === 'checkout') {
+    if (request.method !== 'POST') {
+      return data(
+        {errors: [{message: 'Checkout requires a POST request.'}]},
+        {status: 405},
+      );
+    }
+    const result = await prepareCheckout(context);
+    if ('error' in result) {
+      return data({errors: [{message: result.error}]}, {status: 400});
+    }
+    return redirect(result.checkoutUrl, {status: 303});
+  }
 
   const {action, inputs} = CartForm.getFormInput(formData);
 
@@ -78,7 +98,12 @@ export async function action({request, context}: Route.ActionArgs) {
   const {cart: cartResult, errors, warnings} = result;
 
   const redirectTo = formData.get('redirectTo') ?? null;
-  if (typeof redirectTo === 'string') {
+  if (
+    typeof redirectTo === 'string' &&
+    redirectTo.startsWith('/') &&
+    !redirectTo.startsWith('//') &&
+    !errors?.length
+  ) {
     status = 303;
     headers.set('Location', redirectTo);
   }
@@ -104,19 +129,5 @@ export async function loader({context}: Route.LoaderArgs) {
 export default function Cart() {
   const cart = useLoaderData<typeof loader>();
 
-  return (
-    <div className="bg-nexgen-mist dark:bg-[#070b1a] min-h-[60vh]">
-      <section className="relative overflow-hidden bg-gradient-to-br from-nexgen-orange via-nexgen-purple to-nexgen-teal text-white">
-        <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_70%_30%,white_0%,transparent_45%)]" aria-hidden />
-        <div className="relative mx-auto max-w-3xl px-5 sm:px-6 lg:px-10 py-10 sm:py-14">
-          <h1 className="font-display font-black text-4xl sm:text-5xl tracking-tight">Your Cart</h1>
-        </div>
-      </section>
-      <div className="mx-auto max-w-3xl px-5 sm:px-6 lg:px-10 py-10">
-        <div className="rounded-3xl bg-white dark:bg-[#0d1326] ring-1 ring-nexgen-night/5 dark:ring-white/10 shadow-xl overflow-hidden">
-          <CartMain layout="page" cart={cart} />
-        </div>
-      </div>
-    </div>
-  );
+  return <ShopCart cart={cart} />;
 }

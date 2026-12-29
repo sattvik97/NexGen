@@ -9,6 +9,7 @@ import {
   Scripts,
   ScrollRestoration,
   useRouteLoaderData,
+  useLocation,
 } from 'react-router';
 import type {Route} from './+types/root';
 import favicon from '~/assets/favicon.svg';
@@ -16,15 +17,10 @@ import {FOOTER_QUERY, HEADER_QUERY} from '~/lib/fragments';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import tailwindCss from './styles/tailwind.css?url';
-import {PageLayout} from './components/PageLayout';
-import {lazy, Suspense, useEffect, useState} from 'react';
-const CursorParticles = lazy(() =>
-  import('./components/hero/CursorParticles').then((m) => ({default: m.CursorParticles})),
-);
-import {themeNoFlashScript} from './components/ThemeToggle';
-
-const FALLBACK_SOCIAL_IMAGE =
-  'https://cdn.shopify.com/s/files/1/0721/9704/6361/files/ChatGPTImageMay18_2026_11_27_29AM.png?v=1779087548&width=1200';
+import {isStoreEnabled} from '~/lib/store-mode';
+import shopStyles from '~/styles/shop.css?url';
+import {loadCatalog, STORE_DETAILS_QUERY} from '~/lib/catalog';
+import {ShopLayout} from '~/components/ShopExperience';
 
 export type RootLoader = typeof loader;
 
@@ -81,7 +77,7 @@ export function links() {
     },
     {
       rel: 'stylesheet',
-      href: 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap',
+      href: 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap',
     },
     {rel: 'icon', type: 'image/svg+xml', href: favicon},
   ];
@@ -92,13 +88,34 @@ export async function loader(args: Route.LoaderArgs) {
   const deferredData = loadDeferredData(args);
 
   // Await the critical data required to render initial state of the page
-  const criticalData = await loadCriticalData(args);
+  const [criticalData, catalog, details, cart, isLoggedIn] = await Promise.all([
+    loadCriticalData(args),
+    loadCatalog(args.context.storefront),
+    args.context.storefront.query(STORE_DETAILS_QUERY, {
+      cache: args.context.storefront.CacheShort(),
+    }),
+    deferredData.cart,
+    deferredData.isLoggedIn,
+  ]);
 
   const {storefront, env} = args.context;
 
   return {
+    preview: false as const,
+    origin: new URL(args.request.url).origin,
+    catalog,
+    storeDetails: details.shop,
+    contactPage: details.contactPage,
+    commerceEnabled:
+      isStoreEnabled(args.context.env) &&
+      Boolean(
+        details.shop.shippingPolicy?.body.trim() &&
+        details.shop.refundPolicy?.body.trim(),
+      ),
     ...deferredData,
     ...criticalData,
+    cart,
+    isLoggedIn,
     publicStoreDomain: env.PUBLIC_STORE_DOMAIN,
     shop: getShopAnalytics({
       storefront,
@@ -165,26 +182,23 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 
 export function Layout({children}: {children?: React.ReactNode}) {
   const nonce = useNonce();
+  const data = useRouteLoaderData<RootLoader>('root');
+  const location = useLocation();
 
   const orgJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'NexGen Toys',
-    url: 'https://nexgen.toys',
-    logo: FALLBACK_SOCIAL_IMAGE,
-    sameAs: [
-      'https://www.facebook.com/nexgentoys',
-      'https://www.instagram.com/nexgen_toys?igsh=dGJ4Ynl5ZnZldGM0',
-    ],
+    url: data?.origin,
   };
   const siteJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'NexGen Toys',
-    url: 'https://nexgen.toys',
+    url: data?.origin,
     potentialAction: {
       '@type': 'SearchAction',
-      target: 'https://nexgen.toys/search?q={search_term_string}',
+      target: `${data?.origin ?? ''}/search?q={search_term_string}`,
       'query-input': 'required name=search_term_string',
     },
   };
@@ -192,60 +206,53 @@ export function Layout({children}: {children?: React.ReactNode}) {
   return (
     <html lang="en">
       <head>
-        {/* No-FOUC theme bootstrap — must run before stylesheets & React */}
-        <script
-          nonce={nonce}
-          suppressHydrationWarning
-          dangerouslySetInnerHTML={{__html: themeNoFlashScript}}
-        />
         <meta charSet="utf-8" />
         <meta
           name="viewport"
           content="width=device-width, initial-scale=1, viewport-fit=cover"
         />
-        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ff6b35" />
-        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1020" />
-        <meta name="color-scheme" content="light dark" />
+        <meta name="theme-color" content="#fcfdfb" />
+        <meta name="color-scheme" content="light" />
         <meta name="format-detection" content="telephone=no" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta
+          name="apple-mobile-web-app-status-bar-style"
+          content="black-translucent"
+        />
         <meta name="apple-mobile-web-app-title" content="NexGen Toys" />
         <meta
-          name="description"
-          content="NexGen Toys — premium RC cars, helicopters, drones, soft toys, board games and outdoor fun. Toys at best price. Buy new."
+          name="robots"
+          content={
+            data?.commerceEnabled &&
+            !/^\/(search|cart|account|favorites)/.test(location.pathname)
+              ? 'index,follow,max-image-preview:large'
+              : 'noindex,follow'
+          }
         />
-        <meta name="robots" content="index,follow,max-image-preview:large" />
-        <meta property="og:type" content="website" />
+        {data?.origin && !location.pathname.startsWith('/products/') && (
+          <link rel="canonical" href={`${data.origin}${location.pathname}`} />
+        )}
         <meta property="og:site_name" content="NexGen Toys" />
-        <meta property="og:title" content="NexGen Toys — Toys at best price. Buy new." />
-        <meta
-          property="og:description"
-          content="Premium RC cars, helicopters, drones, soft toys, board games and outdoor fun for every age."
-        />
-        <meta property="og:image" content={FALLBACK_SOCIAL_IMAGE} />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="NexGen Toys — Toys at best price. Buy new." />
-        <meta
-          name="twitter:description"
-          content="Premium RC cars, helicopters, drones, soft toys, board games and outdoor fun for every age."
-        />
-        <meta name="twitter:image" content={FALLBACK_SOCIAL_IMAGE} />
         {/* Load global resets first, app overrides next, then Tailwind utilities last
             so utility classes (text-white, bg-*, etc.) always win the cascade. */}
         <link rel="stylesheet" href={resetStyles}></link>
         <link rel="stylesheet" href={appStyles}></link>
         <link rel="stylesheet" href={tailwindCss}></link>
+        <link rel="stylesheet" href={shopStyles}></link>
         <Meta />
         <Links />
         <script
           type="application/ld+json"
           nonce={nonce}
+          suppressHydrationWarning
           dangerouslySetInnerHTML={{__html: JSON.stringify(orgJsonLd)}}
         />
         <script
           type="application/ld+json"
           nonce={nonce}
+          suppressHydrationWarning
           dangerouslySetInnerHTML={{__html: JSON.stringify(siteJsonLd)}}
         />
       </head>
@@ -265,35 +272,6 @@ export function Layout({children}: {children?: React.ReactNode}) {
   );
 }
 
-function DeferredCursorParticles() {
-  // Only mount the cursor canvas after the browser is idle + on hover-capable
-  // pointer devices. This removes ~all initial JS work on phones and keeps the
-  // hero paint fast on desktop too.
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const coarse = window.matchMedia('(hover: none), (pointer: coarse)').matches;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (coarse || reduce) return;
-    const hasRic = typeof window.requestIdleCallback === 'function';
-    const id = hasRic
-      ? window.requestIdleCallback(() => setReady(true), {timeout: 2000})
-      : window.setTimeout(() => setReady(true), 1200);
-    return () => {
-      if (hasRic) {
-        window.cancelIdleCallback(id as number);
-      }
-      else window.clearTimeout(id as number);
-    };
-  }, []);
-  if (!ready) return null;
-  return (
-    <Suspense fallback={null}>
-      <CursorParticles />
-    </Suspense>
-  );
-}
-
 export default function App() {
   const data = useRouteLoaderData<RootLoader>('root');
 
@@ -307,11 +285,9 @@ export default function App() {
       shop={data.shop}
       consent={data.consent}
     >
-      <PageLayout {...data}>
+      <ShopLayout>
         <Outlet />
-      </PageLayout>
-      {/* Site-wide signature cursor sparkle trail (auto-skips on touch + prefers-reduced-motion + deferred to idle) */}
-      <DeferredCursorParticles />
+      </ShopLayout>
     </Analytics.Provider>
   );
 }
@@ -319,80 +295,66 @@ export default function App() {
 export function ErrorBoundary() {
   const error = useRouteError();
   const rootData = useRouteLoaderData<RootLoader>('root');
-  let errorMessage = 'Unknown error';
   let errorStatus = 500;
 
   if (isRouteErrorResponse(error)) {
-    errorMessage = error?.data?.message ?? error.data;
     errorStatus = error.status;
-  } else if (error instanceof Error) {
-    errorMessage = error.message;
   }
 
   const isNotFound = errorStatus === 404;
-  const heading = isNotFound ? 'Page not found' : 'Something went wrong';
-  const subheading = isNotFound
-    ? "We couldn't find what you were looking for. It might have moved, or never existed."
-    : "Our team has been notified. Please try again in a moment.";
+  const requiresAccountTunnel =
+    import.meta.env.DEV &&
+    isRouteErrorResponse(error) &&
+    error.status === 400 &&
+    typeof error.data === 'string' &&
+    error.data.startsWith(
+      'Customer Account API OAuth requires a Hydrogen tunnel in local development.',
+    );
+  const heading = requiresAccountTunnel
+    ? 'Sign-in needs a secure preview'
+    : isNotFound
+      ? 'Page not found'
+      : 'Something went wrong';
+  const subheading = requiresAccountTunnel
+    ? 'Shopify sign-in is unavailable on localhost. Open the HTTPS preview URL from the development terminal to access your account.'
+    : isNotFound
+      ? "This page isn't in the collection. There is still plenty to explore."
+      : 'We could not load this page. Please try again in a moment.';
 
   const content = (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="bg-nexgen-mist dark:bg-[#070b1a] min-h-[60vh]"
-    >
-      <div className="mx-auto max-w-2xl px-6 py-20 sm:py-28 text-center">
-        <p className="text-[11px] font-bold uppercase tracking-[0.32em] text-nexgen-purple">
-          Error {errorStatus}
-        </p>
-        <h1 className="mt-3 font-display font-black text-4xl sm:text-5xl text-nexgen-night dark:text-white tracking-tight">
-          {heading}
-        </h1>
-        <p className="mt-4 text-base sm:text-lg text-nexgen-night/70 dark:text-slate-300">
-          {subheading}
-        </p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <a
-            href="/"
-            className="inline-flex items-center gap-2 rounded-full nexgen-gradient text-white px-6 py-3 text-sm font-bold uppercase tracking-wider shadow-lg shadow-nexgen-orange/30 hover:-translate-y-0.5 transition"
-          >
-            Go to homepage
-          </a>
-          <a
-            href="/collections/all"
-            className="inline-flex items-center gap-2 rounded-full bg-white dark:bg-white/10 ring-1 ring-nexgen-night/15 dark:ring-white/20 text-nexgen-night dark:text-white px-6 py-3 text-sm font-semibold hover:bg-nexgen-mist dark:hover:bg-white/15 transition"
-          >
-            Browse all toys
-          </a>
-        </div>
-        {!isNotFound && errorMessage && (
-          <details className="mt-10 text-left rounded-2xl bg-white dark:bg-white/5 ring-1 ring-nexgen-night/10 dark:ring-white/10 p-4 text-xs text-nexgen-night/70 dark:text-slate-300">
-            <summary className="cursor-pointer font-semibold">
-              Technical details
-            </summary>
-            <pre className="mt-3 whitespace-pre-wrap break-words font-mono">
-              {errorMessage}
-            </pre>
-          </details>
-        )}
-      </div>
-    </main>
+    <section className="shop-policy shop-empty">
+      <p className="shop-label">{errorStatus}</p>
+      <h1>{heading}</h1>
+      <p>{subheading}</p>
+      <a className="shop-button" href="/collections/all">
+        Browse all toys
+      </a>
+      <a className="shop-text-link" href="/">
+        Go to homepage
+      </a>
+    </section>
   );
 
   // When root loader data is available, wrap the error page in the full
   // site chrome (header + footer + asides) so 404s and runtime errors
   // still feel like the rest of the site.
-  if (rootData) {
+  if (rootData && !rootData.preview) {
     return (
       <Analytics.Provider
         cart={rootData.cart}
         shop={rootData.shop}
         consent={rootData.consent}
       >
-        <PageLayout {...rootData}>{content}</PageLayout>
+        <ShopLayout>{content}</ShopLayout>
       </Analytics.Provider>
     );
   }
 
-  return content;
+  return (
+    <div className="play-store">
+      <main id="main-content" tabIndex={-1}>
+        {content}
+      </main>
+    </div>
+  );
 }

@@ -1,5 +1,7 @@
 import {redirect} from 'react-router';
 import type {Route} from './+types/cart.$lines';
+import {isStoreEnabled} from '~/lib/store-mode';
+import {STORE_DETAILS_QUERY} from '~/lib/catalog';
 
 /**
  * Automatically creates a new cart based on the URL and redirects straight to checkout.
@@ -20,6 +22,12 @@ import type {Route} from './+types/cart.$lines';
  * ```
  */
 export async function loader({request, context, params}: Route.LoaderArgs) {
+  if (!isStoreEnabled(context.env)) return redirect('/cart');
+  const {shop} = await context.storefront.query(STORE_DETAILS_QUERY, {
+    cache: context.storefront.CacheNone(),
+  });
+  if (!shop.shippingPolicy?.body.trim() || !shop.refundPolicy?.body.trim())
+    return redirect('/cart');
   const {cart} = context;
   const {lines} = params;
   if (!lines) return redirect('/cart');

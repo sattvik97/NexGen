@@ -1,17 +1,13 @@
 import {useLoaderData} from 'react-router';
 import type {Route} from './+types/search';
-import {getPaginationVariables, Analytics} from '@shopify/hydrogen';
-import {SearchResults} from '~/components/SearchResults';
+import {getPaginationVariables} from '@shopify/hydrogen';
+import {ShopDiscovery, useShop} from '~/components/ShopExperience';
+import {matchesProduct, searchIntent} from '~/lib/catalog';
 import {
   type RegularSearchReturn,
   type PredictiveSearchReturn,
   getEmptyPredictiveSearchResult,
 } from '~/lib/search';
-import {
-  searchLocalCatalog,
-  toRegularSearchProductNode,
-  toPredictiveSearchProductNode,
-} from '~/lib/localSearch';
 import type {
   RegularSearchQuery,
   PredictiveSearchQuery,
@@ -29,11 +25,6 @@ export async function loader({request, context}: Route.LoaderArgs) {
       ? predictiveSearch({request, context})
       : regularSearch({request, context});
 
-  searchPromise.catch((error: Error) => {
-    console.error(error);
-    return {term: '', result: null, error: error.message};
-  });
-
   return await searchPromise;
 }
 
@@ -41,42 +32,23 @@ export async function loader({request, context}: Route.LoaderArgs) {
  * Renders the /search route
  */
 export default function SearchPage() {
-  const {type, term, result, error} = useLoaderData<typeof loader>();
-  if (type === 'predictive') return null;
-
-  return (
-    <div className="bg-nexgen-mist dark:bg-[#070b1a] min-h-[60vh]">
-      <section className="relative overflow-hidden bg-gradient-to-br from-nexgen-night via-nexgen-purple to-nexgen-orange text-white">
-        <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_70%_30%,white_0%,transparent_45%)]" aria-hidden />
-        <div className="relative mx-auto max-w-4xl px-5 sm:px-6 lg:px-10 py-12 sm:py-16">
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/80">Search</p>
-          <h1 className="mt-2 font-display font-black text-4xl sm:text-5xl tracking-tight">
-            {term ? <>Results for <span className="text-nexgen-yellow">“{term}”</span></> : 'What are you looking for?'}
-          </h1>
-          <p className="mt-3 text-white/80 text-sm sm:text-base">
-            Use the search bar at the top of the page to find products, pages and articles.
-          </p>
-        </div>
-      </section>
-      <div className="mx-auto max-w-4xl px-5 sm:px-6 lg:px-10 py-10 sm:py-14">
-        {error && <p className="text-sm text-red-500 mb-4">{error}</p>}
-        {!term || !result?.total ? (
-          <SearchResults.Empty />
-        ) : (
-          <SearchResults result={result} term={term}>
-            {({articles, pages, products, term}) => (
-              <div className="space-y-10">
-                <SearchResults.Products products={products} term={term} />
-                <SearchResults.Pages pages={pages} term={term} />
-                <SearchResults.Articles articles={articles} term={term} />
-              </div>
-            )}
-          </SearchResults>
-        )}
-        <Analytics.SearchView data={{searchTerm: term, searchResults: result}} />
-      </div>
-    </div>
+  const data = useLoaderData<typeof loader>();
+  const {catalog} = useShop();
+  if (data.type === 'predictive') return null;
+  const handles = new Set(
+    data.result.items.products.nodes.map((product) => product.handle),
   );
+  const intent = searchIntent(data.term);
+  const products = data.term
+    ? catalog.filter(
+        (product) =>
+          matchesProduct(product, data.term) ||
+          (handles.has(product.handle) &&
+            intent.age === undefined &&
+            intent.budget === undefined),
+      )
+    : catalog;
+  return <ShopDiscovery products={products} resolvedQuery />;
 }
 
 /**
@@ -224,7 +196,7 @@ async function regularSearch({
 >): Promise<RegularSearchReturn> {
   const {storefront} = context;
   const url = new URL(request.url);
-  const variables = getPaginationVariables(request, {pageBy: 8});
+  const variables = getPaginationVariables(request, {pageBy: 100});
   const term = String(url.searchParams.get('q') || '');
 
   // Search articles, pages, and products for the `q` term
@@ -233,32 +205,11 @@ async function regularSearch({
     ...items
   }: {errors?: Array<{message: string}>} & RegularSearchQuery =
     await storefront.query(SEARCH_QUERY, {
-      variables: {...variables, term},
+      variables: {...variables, term: searchIntent(term).terms},
     });
 
   if (!items) {
     throw new Error('No search data returned from Shopify API');
-  }
-
-  // Merge in local NexGen catalog matches so fuzzy / typo / category
-  // searches (e.g. "helicoppter") still surface real NexGen products
-  // even when the upstream Shopify catalog returns nothing.
-  const localMatches = searchLocalCatalog(term);
-  if (localMatches.length) {
-    const existingHandles = new Set(
-      (items.products?.nodes ?? []).map(
-        (n: {handle?: string | null} | null) => n?.handle,
-      ),
-    );
-    const extra = localMatches
-      .filter((p) => !existingHandles.has(p.handle))
-      .map(toRegularSearchProductNode);
-    if (extra.length) {
-      items.products = {
-        ...(items.products ?? {pageInfo: {hasNextPage: false, hasPreviousPage: false, startCursor: null, endCursor: null}}),
-        nodes: [...(items.products?.nodes ?? []), ...extra],
-      } as RegularSearchQuery['products'];
-    }
   }
 
   const total = Object.values(items).reduce(
@@ -438,24 +389,6 @@ async function predictiveSearch({
 
   if (!items) {
     throw new Error('No predictive search data returned from Shopify API');
-  }
-
-  // Enrich predictive results with local NexGen catalog so typing
-  // "helicop" or "cyber" surfaces the real products even on mock.shop.
-  const localMatches = searchLocalCatalog(term);
-  if (localMatches.length) {
-    const existingHandles = new Set(
-      (items.products ?? []).map(
-        (n: {handle?: string | null} | null) => n?.handle,
-      ),
-    );
-    const extra = localMatches
-      .filter((p) => !existingHandles.has(p.handle))
-      .slice(0, limit)
-      .map(toPredictiveSearchProductNode);
-    if (extra.length) {
-      items.products = [...(items.products ?? []), ...extra].slice(0, limit) as typeof items.products;
-    }
   }
 
   const total = Object.values(items).reduce(

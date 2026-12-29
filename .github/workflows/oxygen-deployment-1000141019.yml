@@ -1,5 +1,6 @@
-name: Storefront 1000141019
-on: [push]
+name: NexGen Storefront
+on:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,8 +17,7 @@ jobs:
       - name: Setup node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "lts/*"
-          check-latest: true
+          node-version: "22"
 
       - name: Cache node modules
         id: cache-npm
@@ -35,7 +35,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Check types
+        run: npm run typecheck
+
+      - name: Check deployment configuration
+        env:
+          SHOPIFY_HYDROGEN_DEPLOYMENT_TOKEN: ${{ secrets.SHOPIFY_HYDROGEN_DEPLOYMENT_TOKEN }}
+        run: |
+          if [ -z "$SHOPIFY_HYDROGEN_DEPLOYMENT_TOKEN" ]; then
+            echo "Add the new storefront's SHOPIFY_HYDROGEN_DEPLOYMENT_TOKEN repository secret before deploying."
+            exit 1
+          fi
+
       - name: Build and Publish to Oxygen
         run: npx shopify hydrogen deploy
         env:
-          SHOPIFY_HYDROGEN_DEPLOYMENT_TOKEN: ${{ secrets.OXYGEN_DEPLOYMENT_TOKEN_1000141019 }}
+          SHOPIFY_HYDROGEN_DEPLOYMENT_TOKEN: ${{ secrets.SHOPIFY_HYDROGEN_DEPLOYMENT_TOKEN }}

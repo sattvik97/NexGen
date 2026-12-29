@@ -1,10 +1,14 @@
-import {Link, useFetcher} from 'react-router';
+import {Link, useFetcher, redirect} from 'react-router';
 import {useFavorites} from '~/lib/favorites';
 import {FavoriteButton} from '~/components/FavoriteButton';
 import {useAside} from '~/components/Aside';
 import {formatINR} from '~/data/nexgenCatalog';
 
 export const meta = () => [{title: 'Your Favorites | NexGen Toys'}];
+
+export function loader() {
+  return redirect('/collections/all?saved=1');
+}
 
 export default function FavoritesPage() {
   const {items, clear} = useFavorites();

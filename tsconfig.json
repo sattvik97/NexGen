@@ -37,6 +37,7 @@
       "customer-accountapi.generated": ["./customer-accountapi.generated.d.ts"]
     },
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "rootDirs": [".", "./.react-router/types"],
     "incremental": true,
     "composite": false,

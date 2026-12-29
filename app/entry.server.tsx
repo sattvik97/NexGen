@@ -15,6 +15,13 @@ export default async function handleRequest(
   context: HydrogenRouterContextProvider,
 ) {
   const {nonce, header, NonceProvider} = createContentSecurityPolicy({
+    connectSrc: ['https://formspree.io'],
+    formAction: [
+      "'self'",
+      'https://formspree.io',
+      'https://shopify.com',
+      'https://*.myshopify.com',
+    ],
     shop: {
       checkoutDomain: context.env.PUBLIC_CHECKOUT_DOMAIN,
       storeDomain: context.env.PUBLIC_STORE_DOMAIN,

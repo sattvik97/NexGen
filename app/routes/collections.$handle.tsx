@@ -1,10 +1,8 @@
 import {redirect, useLoaderData} from 'react-router';
 import type {Route} from './+types/collections.$handle';
-import {getPaginationVariables, Analytics} from '@shopify/hydrogen';
-import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
+import {getPaginationVariables} from '@shopify/hydrogen';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
-import {ProductItem} from '~/components/ProductItem';
-import type {ProductItemFragment} from 'storefrontapi.generated';
+import {ShopDiscovery, useShop} from '~/components/ShopExperience';
 
 export const meta: Route.MetaFunction = ({data}) => {
   return [{title: `${data?.collection.title ?? 'Collection'} | NexGen Toys`}];
@@ -28,7 +26,7 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   const {handle} = params;
   const {storefront} = context;
   const paginationVariables = getPaginationVariables(request, {
-    pageBy: 8,
+    pageBy: 100,
   });
 
   if (!handle) {
@@ -67,42 +65,16 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 
 export default function Collection() {
   const {collection} = useLoaderData<typeof loader>();
-
+  const {catalog} = useShop();
+  const handles = new Set(
+    collection.products.nodes.map((product) => product.handle),
+  );
   return (
-    <div className="bg-nexgen-mist dark:bg-[#070b1a]">
-      <section className="relative overflow-hidden bg-gradient-to-br from-nexgen-purple via-nexgen-orange to-nexgen-teal text-white">
-        <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_20%_20%,white_0%,transparent_40%)]" aria-hidden />
-        <div className="relative mx-auto max-w-7xl px-5 sm:px-6 lg:px-10 py-12 sm:py-16">
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/80">Collection</p>
-          <h1 className="mt-2 font-display font-black text-4xl sm:text-5xl lg:text-6xl tracking-tight">{collection.title}</h1>
-          {collection.description && (
-            <p className="mt-4 max-w-2xl text-base sm:text-lg text-white/90">{collection.description}</p>
-          )}
-        </div>
-      </section>
-      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-10 py-10 sm:py-14">
-        <PaginatedResourceSection<ProductItemFragment>
-          connection={collection.products}
-          resourcesClassName="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-6"
-        >
-          {({node: product, index}) => (
-            <ProductItem
-              key={product.id}
-              product={product}
-              loading={index < 8 ? 'eager' : undefined}
-            />
-          )}
-        </PaginatedResourceSection>
-      </div>
-      <Analytics.CollectionView
-        data={{
-          collection: {
-            id: collection.id,
-            handle: collection.handle,
-          },
-        }}
-      />
-    </div>
+    <ShopDiscovery
+      products={catalog.filter((product) => handles.has(product.handle))}
+      heading={collection.title}
+      description={collection.description}
+    />
   );
 }
 

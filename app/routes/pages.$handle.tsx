@@ -1,4 +1,6 @@
 import {useLoaderData} from 'react-router';
+import {useForm, ValidationError} from '@formspree/react';
+import {Send} from 'lucide-react';
 import type {Route} from './+types/pages.$handle';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 
@@ -56,84 +58,133 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 
 export default function Page() {
   const {page} = useLoaderData<typeof loader>();
-  const isContactPage = page.handle === 'contact';
+  return (
+    <article className="shop-policy">
+      <h1>{page.title}</h1>
+      {page.body.trim() ? (
+        <div
+          className="shop-richtext"
+          dangerouslySetInnerHTML={{__html: page.body}}
+        />
+      ) : page.handle !== 'contact' ? (
+        <p>Details for this page are not available yet.</p>
+      ) : null}
+      {page.handle === 'contact' && <ContactForm />}
+    </article>
+  );
+}
+
+function ContactForm() {
+  const [state, handleSubmit] = useForm('mdekzykj');
 
   return (
-    <article className="bg-nexgen-mist dark:bg-[#070b1a]">
-      <header className="relative overflow-hidden bg-gradient-to-br from-nexgen-purple via-nexgen-orange to-nexgen-teal text-white">
-        <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_50%_30%,white_0%,transparent_45%)]" aria-hidden />
-        <div className="relative mx-auto max-w-4xl px-5 sm:px-6 lg:px-10 py-12 sm:py-16">
-          <h1 className="font-display font-black text-4xl sm:text-5xl lg:text-6xl tracking-tight">{page.title}</h1>
+    <div className="shop-contact">
+      <p>
+        <a href="mailto:toys.nexgen@gmail.com">toys.nexgen@gmail.com</a>
+      </p>
+      {state.succeeded ? (
+        <div role="status" className="shop-contact-status">
+          <h2>Thank you for getting in touch</h2>
+          <p>Your message has been submitted.</p>
         </div>
-      </header>
-      <div className="mx-auto max-w-3xl px-5 sm:px-6 lg:px-10 py-10 sm:py-14">
-        {isContactPage ? (
-          <div className="space-y-6 rounded-3xl bg-white/95 p-6 sm:p-8 shadow-soft ring-1 ring-nexgen-night/10 dark:bg-[#0d1326] dark:ring-white/10">
-            <p className="text-base sm:text-lg leading-relaxed text-nexgen-night/80 dark:text-slate-300">
-              We are here to help with order updates, product questions, returns, and bulk gifting inquiries.
-              Reach out and the NexGen team will get back to you as quickly as possible.
+      ) : (
+        <form
+          method="post"
+          action="https://formspree.io/f/mdekzykj"
+          onSubmit={(event) => {
+            void handleSubmit(event);
+          }}
+          aria-busy={state.submitting}
+        >
+          <fieldset disabled={state.submitting}>
+            <legend className="sr-only">Contact Nexgen Toys</legend>
+            <label htmlFor="contact-name">Name</label>
+            <input
+              id="contact-name"
+              name="name"
+              autoComplete="name"
+              required
+              maxLength={100}
+            />
+            <label htmlFor="contact-email">Email</label>
+            <input
+              id="contact-email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              maxLength={254}
+              aria-describedby="contact-email-error"
+            />
+            <ValidationError
+              id="contact-email-error"
+              prefix="Email"
+              field="email"
+              errors={state.errors}
+            />
+            <label htmlFor="contact-order">Order number (optional)</label>
+            <input id="contact-order" name="orderNumber" maxLength={80} />
+            <label htmlFor="contact-message">Message</label>
+            <textarea
+              id="contact-message"
+              name="message"
+              required
+              minLength={10}
+              maxLength={5000}
+              rows={6}
+              aria-describedby="contact-message-error"
+            />
+            <ValidationError
+              id="contact-message-error"
+              prefix="Message"
+              field="message"
+              errors={state.errors}
+            />
+            <div hidden aria-hidden="true">
+              <label htmlFor="contact-website">Website</label>
+              <input
+                id="contact-website"
+                name="_gotcha"
+                tabIndex={-1}
+                autoComplete="off"
+              />
+            </div>
+            <input
+              type="hidden"
+              name="_subject"
+              value="Nexgen Toys customer enquiry"
+            />
+            <p className="shop-contact-privacy">
+              Your details and message are processed by Formspree so Nexgen Toys
+              can respond to your enquiry. Please do not include passwords or
+              payment card details.{' '}
+              <a href="/policies/privacy-policy">Privacy policy</a>
+              {' · '}
+              <a href="https://formspree.io/legal/privacy-policy/">
+                Formspree privacy policy
+              </a>
             </p>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <a
-                href="mailto:toys.nexgen@gmail.com"
-                className="group flex items-center gap-3 rounded-2xl bg-nexgen-orange/10 px-4 py-3 ring-1 ring-nexgen-orange/30 transition hover:bg-nexgen-orange/15"
-              >
-                <span className="inline-flex size-10 items-center justify-center rounded-full bg-white text-nexgen-orange ring-1 ring-nexgen-orange/20">
-                  <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="M4 6h16v12H4z" />
-                    <path d="m4 8 8 6 8-6" />
-                  </svg>
-                </span>
-                <span>
-                  <span className="block text-xs font-bold uppercase tracking-[0.16em] text-nexgen-night/60 dark:text-slate-400">
-                    Email
-                  </span>
-                  <span className="text-sm sm:text-base font-semibold text-nexgen-night dark:text-white group-hover:underline">
-                    toys.nexgen@gmail.com
-                  </span>
-                </span>
-              </a>
-
-              <a
-                href="https://www.instagram.com/nexgen_toys?igsh=dGJ4Ynl5ZnZldGM0"
-                target="_blank"
-                rel="noreferrer"
-                className="group flex items-center gap-3 rounded-2xl bg-nexgen-purple/10 px-4 py-3 ring-1 ring-nexgen-purple/25 transition hover:bg-nexgen-purple/15"
-              >
-                <span className="inline-flex size-10 items-center justify-center rounded-full bg-white text-nexgen-purple ring-1 ring-nexgen-purple/20">
-                  <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
-                    <circle cx="12" cy="12" r="4.5" />
-                    <circle cx="18" cy="6" r="1" fill="currentColor" stroke="none" />
-                  </svg>
-                </span>
-                <span>
-                  <span className="block text-xs font-bold uppercase tracking-[0.16em] text-nexgen-night/60 dark:text-slate-400">
-                    Instagram
-                  </span>
-                  <span className="text-sm sm:text-base font-semibold text-nexgen-night dark:text-white group-hover:underline">
-                    @nexgen_toys
-                  </span>
-                </span>
-              </a>
-            </div>
-
-            <div className="rounded-2xl bg-nexgen-teal/10 px-4 py-4 ring-1 ring-nexgen-teal/30">
-              <h2 className="font-display font-black text-xl text-nexgen-night dark:text-white">Support Hours</h2>
-              <p className="mt-2 text-sm sm:text-base leading-relaxed text-nexgen-night/80 dark:text-slate-300">
-                Monday to Saturday, 10:00 AM to 7:00 PM (IST). We usually respond within one business day.
-              </p>
-            </div>
-          </div>
-        ) : (
-          <div
-            dangerouslySetInnerHTML={{__html: page.body}}
-            className="prose prose-sm sm:prose-base lg:prose-lg max-w-none text-nexgen-night/85 dark:text-slate-300 [&_h2]:font-display [&_h2]:font-black [&_h2]:text-nexgen-night dark:[&_h2]:text-white [&_h3]:font-display [&_h3]:font-bold [&_h3]:text-nexgen-night dark:[&_h3]:text-white [&_a]:text-nexgen-orange [&_a]:underline [&_strong]:text-nexgen-night dark:[&_strong]:text-white"
-          />
-        )}
-      </div>
-    </article>
+            {state.errors && (
+              <div role="alert" className="shop-contact-error">
+                <p>
+                  Your message was not submitted. Please try again or email us
+                  directly.
+                </p>
+                <ValidationError errors={state.errors} />
+              </div>
+            )}
+            <button
+              type="submit"
+              className="shop-button"
+              disabled={state.submitting}
+            >
+              <Send size={18} aria-hidden="true" />
+              {state.submitting ? 'Sending...' : 'Send message'}
+            </button>
+          </fieldset>
+        </form>
+      )}
+    </div>
   );
 }
 

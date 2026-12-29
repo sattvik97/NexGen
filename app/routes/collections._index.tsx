@@ -3,6 +3,7 @@ import type {Route} from './+types/collections._index';
 import {getPaginationVariables, Image} from '@shopify/hydrogen';
 import type {CollectionFragment} from 'storefrontapi.generated';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
+import {ShopDiscovery} from '~/components/ShopExperience';
 
 export async function loader(args: Route.LoaderArgs) {
   // Start fetching non-critical data without blocking time to first byte
@@ -43,6 +44,10 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 }
 
 export default function Collections() {
+  return <ShopDiscovery/>;
+}
+
+function PreviousCollections() {
   const {collections} = useLoaderData<typeof loader>();
 
   return (

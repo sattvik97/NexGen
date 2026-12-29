@@ -1,6 +1,7 @@
 import * as serverBuild from 'virtual:react-router/server-build';
 import {createRequestHandler, storefrontRedirect} from '@shopify/hydrogen';
 import {createHydrogenRouterContext} from '~/lib/context';
+import {isStoreEnabled} from '~/lib/store-mode';
 
 /**
  * Export a fetch handler in module format.
@@ -30,14 +31,18 @@ export default {
 
       const response = await handleRequest(request);
 
+      if (/^\/(?:account|cart)(?:[/.]|$)/.test(new URL(request.url).pathname)) {
+        response.headers.set('Cache-Control', 'private, no-store');
+      }
+
       if (hydrogenContext.session.isPending) {
-        response.headers.set(
+        response.headers.append(
           'Set-Cookie',
           await hydrogenContext.session.commit(),
         );
       }
 
-      if (response.status === 404) {
+      if (response.status === 404 && isStoreEnabled(env)) {
         /**
          * Check for redirects only when there's a 404 from the app.
          * If the redirect doesn't exist, then `storefrontRedirect`
