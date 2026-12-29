@@ -1,8 +1,9 @@
-import {useLoaderData} from 'react-router';
+import {redirect, useLoaderData} from 'react-router';
 import type {Route} from './+types/products.$handle';
 import {getSelectedProductOptions} from '@shopify/hydrogen';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {ShopProduct} from '~/components/ShopProduct';
+import {gift, giftPath} from '~/data/academy';
 
 export const meta: Route.MetaFunction = ({data}) => {
   const product = data?.product;
@@ -62,6 +63,9 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   if (!handle) {
     throw new Error('Expected product handle to be defined');
   }
+
+  // This gift needs its letter written before it can be bought.
+  if (handle === gift.handle) throw redirect(giftPath);
 
   const [{product}] = await Promise.all([
     storefront.query(PRODUCT_QUERY, {

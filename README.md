@@ -170,6 +170,45 @@ Oxygen development needs `@formspree/react` in `ssr.optimizeDeps.include` becaus
 dependency tree includes CommonJS code. Restart the dev server after installing it if
 Vite serves a stale React module graph. The clean preview used port 3002.
 
+### Magical Gift Page
+
+`/hogwarts` is a standalone landing page for a personalised wand gift. It has its own
+header, footer and stylesheet, so the rest of the store is unaffected. Names, copy, box
+contents and the planned price live in `app/data/academy.ts`.
+
+**To start selling it,** publish a Shopify product to the Hydrogen channel with the
+handle `magical-gift-experience`. The page then switches from "not on sale yet" to the
+live price, stock, photos, quantity and purchase buttons. No code change is needed.
+
+- Shopify's price always wins. The INR 2,499 in the config is only shown, labelled as a
+  planned price, while no product is published.
+- The metafields below fill in the box contents, wand details, age and safety answers.
+- The first video in the product's media appears under "See it for real". Its caption
+  says nothing has been added, so upload unedited footage only.
+- The names and message are checked on the server and saved on the cart line as
+  `Letter to`, `Signed by` and `Message`. They show in the bag, at checkout and on the
+  order, which is where whoever prints the letter reads them. Only characters the
+  letter's typefaces can draw are accepted, so Hindi and emoji are declined for now.
+- The gift cannot be bought without its letter: its product page, quick add and
+  `/cart/add` all lead back to this page.
+
+Before promoting it or taking orders:
+
+1. Clear the URL and academy name for public use. The page uses an original academy,
+   emblem and artwork, and stays `noindex` until `clearedForIndexing` is set to `true`.
+   To change the URL, rename `app/routes/hogwarts.tsx` and update `giftPath`; a test
+   checks that they match.
+2. Confirm the box contents, price, age rating and safety instructions against the real
+   product, and that personalised orders can still meet the published dispatch time.
+3. Check that your courier will carry the wand and any refills. Many refuse flash paper
+   and other flammable items.
+4. Replace the concept images in `app/assets/academy` with product photography. The page
+   labels them as concepts wherever they appear.
+5. Add the Instagram URL in `app/data/academy.ts`. The footer link appears once it is set.
+
+Fonts are self-hosted under the SIL Open Font License (`app/assets/academy/fonts`).
+
+### Product Metafields
 Optional product metafields must be readable by the Storefront API:
 
 | Namespace and key           | Shopify type             | Display                                                                                 |

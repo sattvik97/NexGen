@@ -13,6 +13,28 @@ import type {CartApiQueryFragment} from 'storefrontapi.generated';
 import {money} from '~/lib/catalog';
 import {CartFeedback, ProductPhoto, useShop} from './ShopExperience';
 
+/** Choices saved with a line, such as a gift letter. "_" marks private keys. */
+function LineDetails({
+  attributes,
+}: {
+  attributes: {key: string; value?: string | null}[];
+}) {
+  const visible = attributes.filter(
+    ({key, value}) => value && !key.startsWith('_'),
+  );
+  if (!visible.length) return null;
+  return (
+    <dl className="shop-cart-details">
+      {visible.map(({key, value}) => (
+        <div key={key}>
+          <dt>{key}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 export function ShopCart({cart}: {cart: CartApiQueryFragment | null}) {
   const {commerceEnabled, storeDetails, isLoggedIn} = useShop();
   const actionData = useActionData<typeof action>();
@@ -80,6 +102,7 @@ export function ShopCart({cart}: {cart: CartApiQueryFragment | null}) {
                     <p>{line.merchandise.title}</p>
                   )}
                   <p>{money(line.cost.amountPerQuantity)} each</p>
+                  <LineDetails attributes={line.attributes} />
                   <div className="shop-cart-line-actions">
                     <div className="shop-quantity">
                       <CartForm

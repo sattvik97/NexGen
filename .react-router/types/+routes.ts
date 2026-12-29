@@ -6,7 +6,6 @@ declare module "react-router" {
   interface Register {
     pages: Pages
     routeFiles: RouteFiles
-    routeModules: RouteModules
   }
 }
 
@@ -88,6 +87,12 @@ type Pages = {
   "/robots.txt": {
     params: {};
   };
+  "/favorites": {
+    params: {};
+  };
+  "/hogwarts": {
+    params: {};
+  };
   "/account": {
     params: {};
   };
@@ -116,6 +121,11 @@ type Pages = {
   "/cart": {
     params: {};
   };
+  "/cart/add/:handle": {
+    params: {
+      "handle": string;
+    };
+  };
   "/cart/:lines": {
     params: {
       "lines": string;
@@ -140,7 +150,7 @@ type Pages = {
 type RouteFiles = {
   "root.tsx": {
     id: "root";
-    page: "/" | "/blogs/:blogHandle/:articleHandle" | "/api/:version/graphql.json" | "/sitemap/:type/:page.xml" | "/blogs/:blogHandle" | "/collections/:handle" | "/account/authorize" | "/collections" | "/policies/:handle" | "/products/:handle" | "/account/logout" | "/collections/all" | "/policies" | "/account/login" | "/discount/:code" | "/pages/:handle" | "/sitemap.xml" | "/blogs" | "/robots.txt" | "/account" | "/account/orders" | "/account/orders/:id" | "/account/addresses" | "/account/profile" | "/account/*" | "/search" | "/cart" | "/cart/:lines" | "/*" | "/graphiql" | "/subrequest-profiler" | "/.well-known/appspecific/com.chrome.devtools.json";
+    page: "/" | "/blogs/:blogHandle/:articleHandle" | "/api/:version/graphql.json" | "/sitemap/:type/:page.xml" | "/blogs/:blogHandle" | "/collections/:handle" | "/account/authorize" | "/collections" | "/policies/:handle" | "/products/:handle" | "/account/logout" | "/collections/all" | "/policies" | "/account/login" | "/discount/:code" | "/pages/:handle" | "/sitemap.xml" | "/blogs" | "/robots.txt" | "/favorites" | "/hogwarts" | "/account" | "/account/orders" | "/account/orders/:id" | "/account/addresses" | "/account/profile" | "/account/*" | "/search" | "/cart" | "/cart/add/:handle" | "/cart/:lines" | "/*" | "/graphiql" | "/subrequest-profiler" | "/.well-known/appspecific/com.chrome.devtools.json";
   };
   "routes/blogs.$blogHandle.$articleHandle.tsx": {
     id: "routes/blogs.$blogHandle.$articleHandle";
@@ -214,6 +224,14 @@ type RouteFiles = {
     id: "routes/[robots.txt]";
     page: "/robots.txt";
   };
+  "routes/favorites.tsx": {
+    id: "routes/favorites";
+    page: "/favorites";
+  };
+  "routes/hogwarts.tsx": {
+    id: "routes/hogwarts";
+    page: "/hogwarts";
+  };
   "routes/account.tsx": {
     id: "routes/account";
     page: "/account" | "/account/orders" | "/account/orders/:id" | "/account/addresses" | "/account/profile" | "/account/*";
@@ -252,7 +270,11 @@ type RouteFiles = {
   };
   "routes/cart.tsx": {
     id: "routes/cart";
-    page: "/cart" | "/cart/:lines";
+    page: "/cart" | "/cart/add/:handle" | "/cart/:lines";
+  };
+  "routes/cart.add.$handle.tsx": {
+    id: "routes/cart.add.$handle";
+    page: "/cart/add/:handle";
   };
   "routes/cart.$lines.tsx": {
     id: "routes/cart.$lines";
@@ -282,43 +304,4 @@ type RouteFiles = {
     id: "vite/virtual-routes/routes/index";
     page: "/";
   };
-};
-
-type RouteModules = {
-  "root": typeof import("./app/root.tsx");
-  "routes/blogs.$blogHandle.$articleHandle": typeof import("./app/routes/blogs.$blogHandle.$articleHandle.tsx");
-  "routes/api.$version.[graphql.json]": typeof import("./app/routes/api.$version.[graphql.json].tsx");
-  "routes/sitemap.$type.$page[.xml]": typeof import("./app/routes/sitemap.$type.$page[.xml].tsx");
-  "routes/blogs.$blogHandle._index": typeof import("./app/routes/blogs.$blogHandle._index.tsx");
-  "routes/collections.$handle": typeof import("./app/routes/collections.$handle.tsx");
-  "routes/account_.authorize": typeof import("./app/routes/account_.authorize.tsx");
-  "routes/collections._index": typeof import("./app/routes/collections._index.tsx");
-  "routes/policies.$handle": typeof import("./app/routes/policies.$handle.tsx");
-  "routes/products.$handle": typeof import("./app/routes/products.$handle.tsx");
-  "routes/account_.logout": typeof import("./app/routes/account_.logout.tsx");
-  "routes/collections.all": typeof import("./app/routes/collections.all.tsx");
-  "routes/policies._index": typeof import("./app/routes/policies._index.tsx");
-  "routes/account_.login": typeof import("./app/routes/account_.login.tsx");
-  "routes/discount.$code": typeof import("./app/routes/discount.$code.tsx");
-  "routes/pages.$handle": typeof import("./app/routes/pages.$handle.tsx");
-  "routes/[sitemap.xml]": typeof import("./app/routes/[sitemap.xml].tsx");
-  "routes/blogs._index": typeof import("./app/routes/blogs._index.tsx");
-  "routes/[robots.txt]": typeof import("./app/routes/[robots.txt].tsx");
-  "routes/account": typeof import("./app/routes/account.tsx");
-  "routes/account.orders._index": typeof import("./app/routes/account.orders._index.tsx");
-  "routes/account.orders.$id": typeof import("./app/routes/account.orders.$id.tsx");
-  "routes/account.addresses": typeof import("./app/routes/account.addresses.tsx");
-  "routes/account.profile": typeof import("./app/routes/account.profile.tsx");
-  "routes/account._index": typeof import("./app/routes/account._index.tsx");
-  "routes/account.$": typeof import("./app/routes/account.$.tsx");
-  "routes/search": typeof import("./app/routes/search.tsx");
-  "routes/_index": typeof import("./app/routes/_index.tsx");
-  "routes/cart": typeof import("./app/routes/cart.tsx");
-  "routes/cart.$lines": typeof import("./app/routes/cart.$lines.tsx");
-  "routes/$": typeof import("./app/routes/$.tsx");
-  "/Shopify/nexgen-hydrogen/node_modules/@shopify/hydrogen/dist/vite/virtual-routes/layout": unknown;
-  "vite/virtual-routes/routes/graphiql": unknown;
-  "vite/virtual-routes/routes/subrequest-profiler": unknown;
-  "vite/virtual-routes/routes/[.]well-known.appspecific.com[.]chrome[.]devtools[.]json": unknown;
-  "vite/virtual-routes/routes/index": unknown;
 };

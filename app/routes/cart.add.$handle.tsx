@@ -1,5 +1,6 @@
 import {data, redirect} from 'react-router';
 import type {Route} from './+types/cart.add.$handle';
+import {gift, giftPath} from '~/data/academy';
 
 const PRODUCT_VARIANT_BY_HANDLE_QUERY = `#graphql
   query ProductFirstVariant($handle: String!, $country: CountryCode, $language: LanguageCode)
@@ -27,6 +28,7 @@ export async function action({request, context, params}: Route.ActionArgs) {
   if (!handle) {
     return data({ok: false, error: 'missing-handle'}, {status: 400});
   }
+  if (handle === gift.handle) return redirect(giftPath);
 
   let variant: {id: string; availableForSale: boolean} | null | undefined;
 

@@ -225,7 +225,12 @@ export default [
   ...compat.extends('plugin:jest/recommended').map((config) => ({
     ...config,
     files: ['**/*.test.*'],
-    ignores: ['app/lib/catalog.test.ts', 'app/lib/checkout.test.ts'],
+    ignores: [
+      'app/lib/catalog.test.ts',
+      'app/lib/checkout.test.ts',
+      'app/lib/gift.test.ts',
+      'app/lib/personalisation.test.ts',
+    ],
   })),
   {
     files: ['**/*.test.*'],

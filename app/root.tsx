@@ -10,6 +10,7 @@ import {
   ScrollRestoration,
   useRouteLoaderData,
   useLocation,
+  useMatches,
 } from 'react-router';
 import type {Route} from './+types/root';
 import favicon from '~/assets/favicon.svg';
@@ -23,6 +24,17 @@ import {loadCatalog, STORE_DETAILS_QUERY} from '~/lib/catalog';
 import {ShopLayout} from '~/components/ShopExperience';
 
 export type RootLoader = typeof loader;
+
+/** Routes can export `handle` to replace the store chrome with their own. */
+type PageHandle = {
+  standalone?: boolean;
+  themeColor?: string;
+  noindex?: boolean;
+};
+
+function usePageHandle(): PageHandle {
+  return (useMatches().at(-1)?.handle as PageHandle | undefined) ?? {};
+}
 
 /**
  * This is important to avoid re-fetching root queries on sub-navigations
@@ -184,6 +196,7 @@ export function Layout({children}: {children?: React.ReactNode}) {
   const nonce = useNonce();
   const data = useRouteLoaderData<RootLoader>('root');
   const location = useLocation();
+  const page = usePageHandle();
 
   const orgJsonLd = {
     '@context': 'https://schema.org',
@@ -211,7 +224,7 @@ export function Layout({children}: {children?: React.ReactNode}) {
           name="viewport"
           content="width=device-width, initial-scale=1, viewport-fit=cover"
         />
-        <meta name="theme-color" content="#fcfdfb" />
+        <meta name="theme-color" content={page.themeColor ?? '#fcfdfb'} />
         <meta name="color-scheme" content="light" />
         <meta name="format-detection" content="telephone=no" />
         <meta name="mobile-web-app-capable" content="yes" />
@@ -225,6 +238,7 @@ export function Layout({children}: {children?: React.ReactNode}) {
           name="robots"
           content={
             data?.commerceEnabled &&
+            !page.noindex &&
             !/^\/(search|cart|account|favorites)/.test(location.pathname)
               ? 'index,follow,max-image-preview:large'
               : 'noindex,follow'
@@ -274,6 +288,7 @@ export function Layout({children}: {children?: React.ReactNode}) {
 
 export default function App() {
   const data = useRouteLoaderData<RootLoader>('root');
+  const {standalone} = usePageHandle();
 
   if (!data) {
     return <Outlet />;
@@ -285,9 +300,13 @@ export default function App() {
       shop={data.shop}
       consent={data.consent}
     >
-      <ShopLayout>
+      {standalone ? (
         <Outlet />
-      </ShopLayout>
+      ) : (
+        <ShopLayout>
+          <Outlet />
+        </ShopLayout>
+      )}
     </Analytics.Provider>
   );
 }

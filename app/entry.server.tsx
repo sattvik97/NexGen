@@ -44,8 +44,13 @@ export default async function handleRequest(
       'https://fonts.googleapis.com',
       'https://cdn.shopify.com',
     ],
-    // Google Fonts font files
-    fontSrc: ["'self'", 'data:', 'https://fonts.gstatic.com'],
+    // Google Fonts files, plus self-hosted fonts that Oxygen serves from the CDN
+    fontSrc: [
+      "'self'",
+      'data:',
+      'https://fonts.gstatic.com',
+      'https://cdn.shopify.com',
+    ],
   });
 
   const body = await renderToReadableStream(

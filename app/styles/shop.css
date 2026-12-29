@@ -1630,6 +1630,26 @@
   color: var(--muted);
   margin-top: 5px;
 }
+.shop-cart-details {
+  margin: 12px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--line);
+  font-size: 13px;
+}
+.shop-cart-details div {
+  display: flex;
+  gap: 8px;
+}
+.shop-cart-details dt {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.shop-cart-details dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
 .shop-cart-line > strong {
   font-size: 14px;
   white-space: nowrap;

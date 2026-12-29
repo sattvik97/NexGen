@@ -31,6 +31,7 @@ import {
   type ShopImage,
 } from '~/lib/catalog';
 import {FavoritesProvider, useFavorites} from '~/lib/favorites';
+import {gift, giftPath} from '~/data/academy';
 
 export function useShop() {
   const data = useRouteLoaderData<RootLoader>('root');
@@ -351,6 +352,12 @@ export function QuickAdd({product}: {product: DiscoveryProduct}) {
   const variant = product.selectedOrFirstAvailableVariant;
   if (!product.availableForSale || !variant?.availableForSale)
     return <span className="shop-stock-label">Sold out</span>;
+  if (product.handle === gift.handle)
+    return (
+      <Link className="shop-card-add" to={giftPath}>
+        Personalise this gift <ArrowUpRight size={17} />
+      </Link>
+    );
   if (product.variants.nodes.length > 1)
     return (
       <Link
