@@ -161,6 +161,14 @@ export function timeInWords(date: Date): string {
     : `${amount} to ${numbers[(date.getHours() + 1) % 12]}`;
 }
 
+/** One name always gets the same number, so the page and the print agree. */
+export function registerNumber(recipient: string): number {
+  let sum = 0;
+  for (const character of oneLine(recipient).toLowerCase() || 'you')
+    sum = (sum * 31 + character.codePointAt(0)!) % 8999;
+  return 1000 + sum;
+}
+
 export function readQuantity(form: FormData, max: number): number {
   const quantity = Number(form.get('quantity') ?? 1);
   if (!Number.isFinite(quantity)) return 1;
@@ -177,7 +185,10 @@ export function letterAttributes(letter: LetterDraft) {
     ['From', 'sender'],
     ['Message', 'message'],
   ];
-  return labels
-    .filter(([, field]) => letter[field])
-    .map(([key, field]) => ({key, value: letter[field]}));
+  return [
+    ...labels
+      .filter(([, field]) => letter[field])
+      .map(([key, field]) => ({key, value: letter[field]})),
+    {key: 'Register no.', value: String(registerNumber(letter.recipient))},
+  ];
 }

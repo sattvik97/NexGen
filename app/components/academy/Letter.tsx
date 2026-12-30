@@ -1,12 +1,15 @@
 import type {ReactNode} from 'react';
 import {academy, letterText} from '~/data/academy';
-import {addressLines, type LetterDraft} from '~/lib/personalisation';
+import {
+  addressLines,
+  registerNumber,
+  type LetterDraft,
+} from '~/lib/personalisation';
+import sealImage from '~/assets/academy/seal.webp';
 import {Crest} from './Emblem';
 
-const corners = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
-
 /** Words added by pen, in the one typeface that can draw every accepted name. */
-function Ink({line, children}: {line?: string; children: ReactNode}) {
+export function Ink({line, children}: {line?: string; children: ReactNode}) {
   return (
     <span className="ac-ink" data-line={line}>
       {children}
@@ -30,15 +33,10 @@ export function LetterSheet({
   return (
     <div className="ac-letter">
       <div className="ac-letter-sheet">
-        <div className="ac-letter-frame" aria-hidden="true">
-          {corners.map((corner) => (
-            <svg key={corner} viewBox="0 0 100 100" data-corner={corner}>
-              <use href="#ac-corner" />
-            </svg>
-          ))}
-        </div>
+        <div className="ac-letter-frame" aria-hidden="true" />
         <Crest className="ac-letter-crest" />
-        <p className="ac-letter-name">{academy.name}</p>
+        <p className="ac-letter-name">{academy.shortName}</p>
+        <p className="ac-letter-subject">{academy.subject}</p>
         <div className="ac-letter-to">
           <p>To:</p>
           <p>
@@ -49,12 +47,17 @@ export function LetterSheet({
               </Ink>
             ))}
           </p>
+          <p className="ac-letter-register">
+            Register
+            <br />
+            No. {registerNumber(draft.recipient)}
+          </p>
         </div>
         <div className="ac-letter-body">
           <p>
             Dear <Ink>{draft.recipient.trim() || 'Reader'}</Ink>,
           </p>
-          <p>{letterText.welcome}</p>
+          <p className="ac-letter-welcome">{letterText.welcome}</p>
           <p>{letterText.enclosed}</p>
           <p>
             {letterText.nominated}{' '}
@@ -70,13 +73,15 @@ export function LetterSheet({
               <Ink line="message">{message}</Ink>
             </p>
           )}
-          <p className="ac-letter-close">{letterText.close}</p>
-          <p className="ac-letter-sign">{academy.registrar.signature}</p>
-          <p className="ac-letter-rank">
-            {academy.registrar.name}, {academy.registrar.role}
-          </p>
+          <div className="ac-letter-signed">
+            <div>
+              <p>{letterText.close}</p>
+              <p className="ac-letter-sign">{academy.registrar.signature}</p>
+              <p className="ac-letter-rank">{academy.registrar.role}</p>
+            </div>
+            <img src={sealImage} width="360" height="360" alt="" />
+          </div>
         </div>
-        <p className="ac-letter-foot">{academy.head}</p>
       </div>
     </div>
   );

@@ -27,6 +27,7 @@ import {
   type LetterField,
 } from '~/lib/personalisation';
 import {Art} from './Art';
+import {CertificateSheet} from './Certificate';
 import {LetterSheet} from './Letter';
 
 const fields: {
@@ -440,9 +441,11 @@ export function GiftForm({
   );
 }
 
+const sheets = {letter: LetterSheet, certificate: CertificateSheet};
+
 /**
  * On a phone the keyboard hides most of the page, so the preview becomes a small
- * window that travels over the letter to the line being written.
+ * window that travels over the sheet to the line being written.
  */
 function LetterPreview({
   draft,
@@ -453,6 +456,14 @@ function LetterPreview({
 }) {
   const pane = useRef<HTMLDivElement>(null);
   const [whole, setWhole] = useState(false);
+  const [shown, setShown] = useState<keyof typeof sheets>('letter');
+  const Sheet = sheets[shown];
+
+  // The certificate only carries the two names, so anything else is on the letter.
+  useEffect(() => {
+    if (active && active !== 'recipient' && active !== 'sender')
+      setShown('letter');
+  }, [active]);
 
   useEffect(() => {
     const view = pane.current;
@@ -474,12 +485,25 @@ function LetterPreview({
       Math.max(0, top + line.offsetHeight / 2 - view.clientHeight / 2),
     );
     view.style.setProperty('--pan', `${-pan}px`);
-  }, [active, draft, whole]);
+  }, [active, draft, whole, shown]);
 
   return (
     <div className="ac-preview" data-whole={whole || undefined}>
+      <div className="ac-preview-tabs" role="group" aria-label="Preview">
+        {(['letter', 'certificate'] as const).map((name) => (
+          <button
+            key={name}
+            type="button"
+            className="ac-link"
+            aria-pressed={shown === name}
+            onClick={() => setShown(name)}
+          >
+            Their {name}
+          </button>
+        ))}
+      </div>
       <div className="ac-preview-pane" ref={pane} data-active={active}>
-        <LetterSheet draft={draft} />
+        <Sheet draft={draft} />
       </div>
       <button
         type="button"
@@ -487,7 +511,7 @@ function LetterPreview({
         aria-pressed={whole}
         onClick={() => setWhole(!whole)}
       >
-        {whole ? 'Show less' : 'See the whole letter'}
+        {whole ? 'Show less' : `See the whole ${shown}`}
       </button>
     </div>
   );

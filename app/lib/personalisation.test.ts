@@ -8,6 +8,7 @@ import {
   normaliseLetter,
   readLetter,
   readQuantity,
+  registerNumber,
   timeInWords,
   validateLetter,
 } from './personalisation.ts';
@@ -92,6 +93,7 @@ void test('order details carry every line of the letter and skip empty ones', ()
   assert.deepEqual(letterAttributes(letter), [
     {key: 'Letter to', value: 'Rahul'},
     {key: 'From', value: 'Amit'},
+    {key: 'Register no.', value: String(registerNumber('Rahul'))},
   ]);
   assert.deepEqual(
     letterAttributes({
@@ -108,6 +110,7 @@ void test('order details carry every line of the letter and skip empty ones', ()
       {key: 'Town', value: 'Pune'},
       {key: 'From', value: 'Amit'},
       {key: 'Message', value: 'Hello'},
+      {key: 'Register no.', value: String(registerNumber('Rahul'))},
     ],
   );
 });
@@ -130,6 +133,14 @@ void test('the letter finds its reader until somebody addresses it', () => {
     ['recipient', 'Rahul'],
     ['town', 'Pune'],
   ]);
+});
+
+void test('a name keeps its register number, however it is typed', () => {
+  const number = registerNumber('Mr. Rahul Sharma');
+  assert.equal(registerNumber('  mr.  rahul SHARMA '), number);
+  assert.notEqual(registerNumber('Ms. Priya Sharma'), number);
+  for (const name of ['', 'A', 'z'.repeat(40), 'Zo\u00eb D\u2019Souza'])
+    assert.match(String(registerNumber(name)), /^\d{4}$/);
 });
 
 void test('the time is written out in words', () => {

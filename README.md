@@ -184,17 +184,22 @@ live price, stock, photos, quantity and purchase buttons. No code change is need
   planned price, while no product is published.
 - The metafields below fill in the box contents, age and safety answers, and add to the
   answer about how the wand works.
-- The academy, its staff, crest, letter wording and Latin spells are original. The wand in
-  the illustrations is an original design too, and the page says the real one looks
-  different. Photos on the product appear under the illustrated wand.
+- Lanternmere Academy, its staff, crest, letter, certificate and Latin spells are original.
+  The wand in the illustrations is an original design too, and the page says the real one
+  looks different. Photos on the product appear under the illustrated wand.
 - The fire scene is an illustration and is labelled as one. The first video in the
   product's media appears below it, under "See it for real". Its caption says nothing has
   been added, so upload unedited footage of the wand being sold, not another brand's.
 - The names, the address written on the letter and the message are checked on the server
   and saved on the cart line as `Letter to`, `Found at`, `Street`, `Town`, `From` and
   `Message`. That address is only for the letter; delivery uses the address given at
-  checkout. The details show in the bag, at checkout and on the order, which is where whoever prints the letter reads them. Only characters the
-  letter's typefaces can draw are accepted, so Hindi and emoji are declined for now.
+  checkout. Only characters the letter's typefaces can draw are accepted, so Hindi and
+  emoji are declined for now.
+- `Register no.` is added to the same cart line. It is worked out from the name, so one
+  name always gets one number, and two people can share a number. It is decoration, not an
+  order reference. Print it on the letter and the certificate.
+- All of these show in the bag, at checkout and on the order, which is where whoever
+  prints the letter and certificate reads them.
 - The gift cannot be bought without its letter: its product page, quick add and
   `/cart/add` all lead back to this page.
 
@@ -203,11 +208,14 @@ Before promoting it or taking orders:
 1. Clear the URL and academy name for public use. The page uses an original academy,
    emblem and artwork, and stays `noindex` until `clearedForIndexing` is set to `true`.
    To change the URL, rename `app/routes/hogwarts.tsx` and update `giftPath`; a test
-   checks that they match.
+   checks that they match. To change the name, edit `academy` in `app/data/academy.ts` and
+   replace the letter and certificate pictures, which have the name printed on them.
 2. Confirm the box contents, price, age rating and safety instructions against the real
    product, and that personalised orders can still meet the published dispatch time. The
    three firing steps are in `firing` in `app/data/academy.ts`; check them against the
-   instructions supplied with the wand.
+   instructions supplied with the wand. The page promises a personalised letter, a
+   personalised certificate and 12 spell cards, so either print and pack all of them or
+   take them out of `contents`.
 3. Fill in `flashPaper` in the same file: whether it is included, how many shots it gives
    and where to buy more. The question appears on the page once it is set. Check that your
    courier will carry it. Many refuse flash paper and other flammable items.
@@ -218,6 +226,7 @@ Before promoting it or taking orders:
 Fonts are self-hosted under the SIL Open Font License (`app/assets/academy/fonts`).
 
 ### Product Metafields
+
 Optional product metafields must be readable by the Storefront API:
 
 | Namespace and key           | Shopify type             | Display                                                                                 |

@@ -27,6 +27,7 @@ const dimensions = {
   'letter-wide': [1536, 1024],
   'letter-tall': [1024, 1536],
   'letter-plate': [800, 1000],
+  certificate: [1448, 1024],
   'wand-box-wide': [1536, 1024],
   'wand-box-tall': [1024, 1536],
   'courtyard-wide': [1536, 1024],

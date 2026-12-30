@@ -11,28 +11,40 @@ export const giftPath = '/hogwarts';
 export const clearedForIndexing = false;
 
 export const academy = {
-  name: 'The Academy of Extraordinary Arts',
+  name: 'Lanternmere Academy',
+  shortName: 'Lanternmere',
+  subject: 'Academy of Extraordinary Arts',
   motto: 'Lucem sequere',
   mottoMeaning: 'Follow the light',
   registrar: {
-    name: 'Professor Linnet Ashgrove',
     signature: 'Linnet Ashgrove',
     role: 'Keeper of Admissions',
   },
-  head: 'Ambrose Tallow, Chancellor and Keeper of the Lamp',
+  head: {
+    signature: 'Ambrose Tallow',
+    role: 'Keeper of the Lamp',
+  },
 };
 
 /** The letter's printed wording. Names and addresses are filled in by hand. */
 export const letterText = {
-  welcome:
-    'We are delighted to inform you that a place has been kept for you at the Academy of Extraordinary Arts.',
+  welcome: `We are delighted to inform you that a place has been kept for you at ${academy.name}.`,
   enclosed:
     'Your wand is enclosed. It throws real fire, so kindly read the instructions before feeling brave.',
   nominated: 'Your name was put forward by',
   stranger: 'someone close to you',
   withoutMessage: 'who says they knew all along.',
-  withMessage: 'who asked us to add:',
+  withMessage: 'who adds:',
   close: 'Yours by candlelight,',
+};
+
+/** The certificate's wording. The register number follows the last word of `body`. */
+export const certificateText = {
+  title: 'Certificate of Admission',
+  opening: 'Let it be known that',
+  body: `having shown curiosity, nerve and a steady wand arm, is admitted to ${academy.name} and entered in its Register as No.`,
+  nominated: 'Put forward by',
+  stranger: 'someone who knew all along',
 };
 
 /** Offered to anyone who cannot think where the letter should find someone. */
@@ -45,8 +57,110 @@ export const places = [
   'The Chair Nobody Else May Use',
 ];
 
-/** The academy's own spell for the wand, in real Latin. */
-export const fireSpell = {words: 'Ignem mitto', meaning: 'I send fire'};
+export type Spell = {
+  id:
+    | 'light'
+    | 'fire'
+    | 'hush'
+    | 'mend'
+    | 'keys'
+    | 'grow'
+    | 'sky'
+    | 'sleep'
+    | 'truth'
+    | 'shadow'
+    | 'bread'
+    | 'time';
+  words: string;
+  meaning: string;
+  /** Printed on the back of the card. */
+  doing: string;
+};
+
+/** The academy's own spells, in real Latin, each with something to act out. */
+export const spells: Spell[] = [
+  {
+    id: 'light',
+    words: 'Lux, veni',
+    meaning: 'Light, come',
+    doing:
+      'Say it a heartbeat before somebody switches on the lamp. Accept the applause.',
+  },
+  {
+    id: 'fire',
+    words: 'Ignem mitto',
+    meaning: 'I send fire',
+    doing:
+      'Only with the wand, only into open space, and only with an adult in charge.',
+  },
+  {
+    id: 'hush',
+    words: 'Tace paulum',
+    meaning: 'Hush, for a little while',
+    doing: 'One finger to your lips. Works on about one uncle in three.',
+  },
+  {
+    id: 'mend',
+    words: 'Fracta iungo',
+    meaning: 'I mend what is broken',
+    doing: 'Say it over the torn page, then reach for the sticky tape.',
+  },
+  {
+    id: 'keys',
+    words: 'Claves, redite',
+    meaning: 'Keys, come back',
+    doing: 'Say it three times while checking your other pocket.',
+  },
+  {
+    id: 'grow',
+    words: 'Cresce, parva',
+    meaning: 'Grow, little one',
+    doing: 'Whisper it to a houseplant every morning. Water also helps.',
+  },
+  {
+    id: 'sky',
+    words: 'Nubes, abite',
+    meaning: 'Clouds, go away',
+    doing: 'Face the window, arms wide. Allow up to three working days.',
+  },
+  {
+    id: 'sleep',
+    words: 'Somne, descende',
+    meaning: 'Sleep, come down',
+    doing:
+      'Lower the lights and your voice together. Yawn first, so they follow.',
+  },
+  {
+    id: 'truth',
+    words: 'Veritas, exi',
+    meaning: 'Truth, come out',
+    doing:
+      'Hold a steady look and say nothing for ten seconds. Somebody will confess.',
+  },
+  {
+    id: 'shadow',
+    words: 'Umbra, sequere',
+    meaning: 'Shadow, follow me',
+    doing: 'Walk past a lamp and look behind you. It has never failed.',
+  },
+  {
+    id: 'bread',
+    words: 'Panis, calesce',
+    meaning: 'Bread, grow warm',
+    doing:
+      'Say it to the toaster and wait. Butter is the second half of the spell.',
+  },
+  {
+    id: 'time',
+    words: 'Tempus, mane',
+    meaning: 'Time, stay',
+    doing:
+      'For Sunday evenings. Put the phones away first, or it will not take.',
+  },
+];
+
+/** The spell that goes with the wand. */
+export const fireSpell = spells.find((spell) => spell.id === 'fire')!;
 
 export const gift = {
   /** Publish a Shopify product with this handle and the page starts selling it. */
@@ -58,7 +172,7 @@ export const gift = {
 };
 
 export type GiftItem = {
-  id: 'wand' | 'letter' | 'envelope' | 'spells' | 'box';
+  id: 'wand' | 'letter' | 'envelope' | 'certificate' | 'spells' | 'box';
   name: string;
   line: string;
   /** A few words shown beside the name where the gift is bought. */
@@ -84,9 +198,14 @@ export const contents: GiftItem[] = [
     line: 'Closed with a wax-style seal, for that one good moment before it opens.',
   },
   {
+    id: 'certificate',
+    name: 'The Certificate of Admission',
+    line: 'A second sheet to frame, with their name, their number in the Register and the academy seal.',
+  },
+  {
     id: 'spells',
     name: 'The Spell Collection',
-    line: 'Original spells in real Latin, to learn and say aloud. “Ignem mitto” goes with the fire.',
+    line: 'Twelve original spells in real Latin, each with something to do as you say it.',
   },
   {
     id: 'box',

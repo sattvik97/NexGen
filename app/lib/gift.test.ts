@@ -1,9 +1,10 @@
 import {strict as assert} from 'node:assert';
 import {existsSync} from 'node:fs';
 import {test} from 'node:test';
-import {giftPath} from '../data/academy.ts';
+import {contents, giftPath, spells} from '../data/academy.ts';
 import type {CheckoutContext} from './checkout.ts';
 import {submitGift, type GiftResult} from './gift.ts';
+import {registerNumber} from './personalisation.ts';
 
 const letter = {
   recipient: 'Rahul',
@@ -107,6 +108,7 @@ void test('the letter is saved on the real cart line with the cart cookie', asyn
         {key: 'Found at', value: 'The Good End of the Sofa'},
         {key: 'From', value: 'Amit'},
         {key: 'Message', value: 'Happy birthday'},
+        {key: 'Register no.', value: String(registerNumber('Rahul'))},
       ],
     },
   ]);
@@ -154,4 +156,11 @@ void test('a refusal from Shopify is passed on to the customer', async () => {
 
 void test('the configured gift URL has a matching route file', () => {
   assert.ok(existsSync(`app/routes${giftPath}.tsx`));
+});
+
+void test('the box promises exactly the spell cards the page shows', () => {
+  const line = contents.find((item) => item.id === 'spells')?.line;
+  assert.match(line ?? '', /^Twelve /);
+  assert.equal(new Set(spells.map((spell) => spell.words)).size, 12);
+  assert.equal(new Set(spells.map((spell) => spell.id)).size, spells.length);
 });

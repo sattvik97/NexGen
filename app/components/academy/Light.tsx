@@ -64,11 +64,14 @@ export const Dust = forwardRef<DustHandle, {className: string; count?: number}>(
       let last = 0;
       let visible = false;
 
+      // One pixel over, because the canvas is rounded up to whole device pixels.
+      const wipe = () => context.clearRect(0, 0, width + 1, height + 1);
+
       const draw = (now: number) => {
         const step = Math.min((now - last) / 16.7, 3);
         last = now;
         context.setTransform(ratio, 0, 0, ratio, 0, 0);
-        context.clearRect(0, 0, width, height);
+        wipe();
         context.globalCompositeOperation = 'lighter';
 
         for (let index = motes.length - 1; index >= 0; index--) {
@@ -115,7 +118,7 @@ export const Dust = forwardRef<DustHandle, {className: string; count?: number}>(
         if (motes.length) frame = requestAnimationFrame(draw);
         else {
           frame = 0;
-          context.clearRect(0, 0, width, height);
+          wipe();
         }
       };
 

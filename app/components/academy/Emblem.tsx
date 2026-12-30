@@ -3,7 +3,8 @@ import {academy} from '~/data/academy';
 /**
  * The academy's original heraldry: a luna moth, drawn to a flame. The wax seal,
  * box foil and card backs all use this drawing, so replace them together.
- * The crest sets it in the academy's one lit window, above the motto.
+ * The crest sets it in the academy's one lit window, with a lantern on each side
+ * and the lake below.
  */
 export function EmblemDefs() {
   return (
@@ -55,23 +56,7 @@ export function EmblemDefs() {
           <path d="M100 129c1.5 6 8.5 10.5 8.5 18.5 0 6-3.8 9.8-8.5 9.8s-8.5-3.8-8.5-9.8c0-4 2-6.5 4-8.8.6 2 1.3 3 2.3 3.8C97.3 138 98 133 100 129Z" />
         </g>
       </symbol>
-      <symbol id="ac-corner" viewBox="0 0 100 100">
-        <g
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-        >
-          <path d="M6 60C28 58 58 28 60 6M14 14C26 16 34 22 40 32C30 34 20 28 14 14ZM14 14C16 26 22 34 32 40C34 30 28 20 14 14ZM60 6C66 16 80 18 90 12M6 60C16 66 18 80 12 90" />
-          <path strokeWidth=".9" d="M6 72C36 69 69 36 72 6M14 14L36 36" />
-        </g>
-        <g fill="currentColor">
-          <circle cx="50" cy="50" r="2.6" />
-          <circle cx="93" cy="10" r="1.8" />
-          <circle cx="10" cy="93" r="1.8" />
-        </g>
-      </symbol>
-      <symbol id="ac-crest" viewBox="0 0 240 220">
+      <symbol id="ac-crest" viewBox="0 -16 240 252">
         <g
           fill="none"
           stroke="currentColor"
@@ -84,50 +69,50 @@ export function EmblemDefs() {
           />
           <path
             strokeWidth="1"
-            d="M67 172V107C67 67 91 37 120 18C149 37 173 67 173 107V172"
+            d="M67 171V107C67 67 91 37 120 18C149 37 173 67 173 107V171M85 60C95 63 101 60 104 51M155 60C145 63 139 60 136 51M67 118C73 116 76 112 76 106M173 118C167 116 164 112 164 106"
           />
           <path
-            strokeWidth="1"
-            d="M85 60C95 63 101 60 104 51M155 60C145 63 139 60 136 51M67 118C73 116 76 112 76 106M173 118C167 116 164 112 164 106"
+            strokeWidth="1.3"
+            d="M120-2V-13M141 2L143.5-9M99 2L96.5-9M164 10L169-1M76 10L71-1M182 26L190 17M58 26L50 17M195 46L205 39M45 46L35 39"
           />
-          <g id="ac-crest-candle">
+          <g id="ac-crest-lantern">
             <path
               strokeWidth="1.8"
-              d="M30 168V112C30 108 46 108 46 112V170M38 109V102"
-            />
-            <path
-              strokeWidth="1"
-              d="M30 114C33 114 32 124 35 124S37 118 40 118 42 130 46 128"
+              d="M38 170V128M26 122H50V128H26ZM29 122L32 93H44L47 122M26 93H50L38 80ZM38 80V76M38 68A4 4 0 1 1 38 76A4 4 0 1 1 38 68"
             />
             <path
               fill="currentColor"
               stroke="none"
-              d="M38 74C40 83 47 87 47 95A9 9 0 0 1 29 95C29 90.500 31 88 33.500 84.500C34 87 35 88.500 36.500 89.500C36.700 84 36.400 79 38 74Z"
+              d="M38 97C39 102 43 105 43 110A5 5 0 0 1 33 110C33 107 34 106 35 104C35.5 105.5 36 106 36.8 106.6C37 103 37 100 38 97Z"
             />
             <path
               strokeWidth="1.1"
-              d="M20 92L15 91M22 81L18 78M56 92L60 91M54 81L57 78.500M38 66V61"
+              d="M20 108H14M22 96L17 93M55 108H58M54 96L57 94"
             />
           </g>
-          <use href="#ac-crest-candle" transform="matrix(-1 0 0 1 240 0)" />
+          <use href="#ac-crest-lantern" transform="matrix(-1 0 0 1 240 0)" />
+          <path
+            strokeWidth="1.2"
+            d="M52 177C60 172 68 172 76 177S92 182 100 177 116 172 124 177 140 182 148 177 164 172 172 177 184 181 188 178M64 185C72 180 80 180 88 185S104 190 112 185 128 180 136 185 152 190 160 185 172 181 176 184"
+          />
           <path
             strokeWidth="2"
-            d="M26 176C74 190 166 190 214 176V201C166 215 74 215 26 201Z"
+            d="M26 194C74 208 166 208 214 194V219C166 233 74 233 26 219Z"
           />
           <path
             strokeWidth="1.8"
-            d="M26 180L6 172L14 185L4 197L26 201M214 180L234 172L226 185L236 197L214 201"
+            d="M26 198L6 190L14 203L4 215L26 219M214 198L234 190L226 203L236 215L214 219"
           />
         </g>
         <use href="#ac-moth" x="69" y="52" width="102" height="102" />
         <path
           fill="currentColor"
-          d="M120 27c.8 5.600 3.400 8.200 9 9-5.600.8-8.200 3.400-9 9-.8-5.600-3.400-8.200-9-9 5.600-.8 8.200-3.400 9-9Z"
+          d="M120 27c.8 5.6 3.4 8.2 9 9-5.6.8-8.200 3.4-9 9-.8-5.6-3.4-8.200-9-9 5.6-.8 8.200-3.4 9-9Z"
         />
         <path
           id="ac-crest-line"
           fill="none"
-          d="M30 195C76 208 164 208 210 195"
+          d="M30 213C76 226 164 226 210 213"
         />
         <text
           fill="currentColor"
@@ -147,7 +132,7 @@ export function EmblemDefs() {
 
 export function Crest({className}: {className?: string}) {
   return (
-    <svg className={className} viewBox="0 0 240 220" aria-hidden="true">
+    <svg className={className} viewBox="0 0 240 252" aria-hidden="true">
       <use href="#ac-crest" />
     </svg>
   );

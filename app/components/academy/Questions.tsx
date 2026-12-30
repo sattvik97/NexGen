@@ -84,7 +84,8 @@ export function Questions({product}: {product: GiftProduct | null}) {
         name forward. You can add a message of up to {letterLimits.message}{' '}
         characters too. The <a href="#personalise">preview</a> shows the wording
         exactly as you have entered it. That address is only for the letter: the
-        delivery address comes later, at checkout.
+        delivery address comes later, at checkout. Both names go on the
+        certificate too.
       </p>,
     ],
     [
