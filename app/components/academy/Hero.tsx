@@ -1,6 +1,7 @@
 import type {MouseEvent} from 'react';
 import {seo} from '~/data/academy';
 import {Art} from './Art';
+import {Moth} from './Emblem';
 import {Dust} from './Light';
 
 /** The light's path from the lit window to the water, in each painting's units. */
@@ -70,15 +71,21 @@ export function Hero({
         <span className="ac-bloom" aria-hidden="true" />
         {dust > 0 && <Dust className="ac-dust" count={dust} />}
         <div className="ac-hero-copy">
+          <p className="ac-hero-school">
+            <Moth />
+            <span>
+              <strong>Lanternmere Academy</strong>
+              <small>Academy of Extraordinary Arts</small>
+            </span>
+          </p>
           <h1 id="hero-title">
-            <span>Some Invitations</span> <span>Change Everything.</span>
+            <span>A Letter From</span> <span>Lanternmere.</span>
           </h1>
         </div>
         <div className="ac-hero-actions">
           <p>
-            An extraordinary letter.{' '}
-            <strong>A wand that throws real fire.</strong> A gift they&apos;ll
-            never forget.
+            A name on parchment. A sealed letter.{' '}
+            <strong>A wand that throws real fire.</strong>
           </p>
           <div>
             <a className="ac-button" href="#letter" onClick={onEnter}>

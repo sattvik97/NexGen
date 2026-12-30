@@ -558,6 +558,35 @@ html:has(.academy) {
 .ac-hero-copy {
   top: clamp(4.75rem, 11.5svh, 8.5rem);
 }
+.ac-hero-school {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  margin-bottom: clamp(0.75rem, 2svh, 1.35rem);
+  color: var(--champagne);
+  text-align: left;
+}
+.ac-hero-school svg {
+  width: clamp(2.4rem, 4vw, 3.25rem);
+  height: auto;
+  color: var(--gold);
+}
+.ac-hero-school span {
+  display: grid;
+  gap: 0.15rem;
+}
+.ac-hero-school strong {
+  font: 400 clamp(1rem, 1.6vw, 1.3rem) / 1 var(--display);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.ac-hero-school small {
+  color: var(--parchment);
+  font-size: 0.68rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
 .ac-hero-copy h1 {
   font-size: clamp(2.5rem, min(7.5vw, 12.4svh), 9rem);
   line-height: 0.97;
