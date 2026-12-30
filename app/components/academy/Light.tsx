@@ -1,7 +1,8 @@
 import {forwardRef, useEffect, useImperativeHandle, useRef} from 'react';
 
 export type DustHandle = {
-  burst: (x: number, y: number, spread: number) => void;
+  /** Sparks fly upwards unless given another heading, in radians. */
+  burst: (x: number, y: number, spread: number, heading?: number) => void;
 };
 
 type Mote = {
@@ -151,10 +152,10 @@ export const Dust = forwardRef<DustHandle, {className: string; count?: number}>(
         });
       }
 
-      emit.current = (x, y, spread) => {
+      emit.current = (x, y, spread, heading = -Math.PI / 2) => {
         for (let index = 0; index < 64; index++) {
           const offset = between(-1, 1);
-          const angle = -Math.PI / 2 + offset * 0.9 + between(-0.35, 0.35);
+          const angle = heading + offset * 0.9 + between(-0.35, 0.35);
           const speed = between(1.4, 7.5);
           motes.push({
             x: x + offset * spread,

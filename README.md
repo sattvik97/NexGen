@@ -182,12 +182,18 @@ live price, stock, photos, quantity and purchase buttons. No code change is need
 
 - Shopify's price always wins. The INR 2,499 in the config is only shown, labelled as a
   planned price, while no product is published.
-- The metafields below fill in the box contents, wand details, age and safety answers.
-- The first video in the product's media appears under "See it for real". Its caption
-  says nothing has been added, so upload unedited footage only.
-- The names and message are checked on the server and saved on the cart line as
-  `Letter to`, `Signed by` and `Message`. They show in the bag, at checkout and on the
-  order, which is where whoever prints the letter reads them. Only characters the
+- The metafields below fill in the box contents, age and safety answers, and add to the
+  answer about how the wand works.
+- The academy, its staff, crest, letter wording and Latin spells are original. The wand in
+  the illustrations is an original design too, and the page says the real one looks
+  different. Photos on the product appear under the illustrated wand.
+- The fire scene is an illustration and is labelled as one. The first video in the
+  product's media appears below it, under "See it for real". Its caption says nothing has
+  been added, so upload unedited footage of the wand being sold, not another brand's.
+- The names, the address written on the letter and the message are checked on the server
+  and saved on the cart line as `Letter to`, `Found at`, `Street`, `Town`, `From` and
+  `Message`. That address is only for the letter; delivery uses the address given at
+  checkout. The details show in the bag, at checkout and on the order, which is where whoever prints the letter reads them. Only characters the
   letter's typefaces can draw are accepted, so Hindi and emoji are declined for now.
 - The gift cannot be bought without its letter: its product page, quick add and
   `/cart/add` all lead back to this page.
@@ -199,9 +205,12 @@ Before promoting it or taking orders:
    To change the URL, rename `app/routes/hogwarts.tsx` and update `giftPath`; a test
    checks that they match.
 2. Confirm the box contents, price, age rating and safety instructions against the real
-   product, and that personalised orders can still meet the published dispatch time.
-3. Check that your courier will carry the wand and any refills. Many refuse flash paper
-   and other flammable items.
+   product, and that personalised orders can still meet the published dispatch time. The
+   three firing steps are in `firing` in `app/data/academy.ts`; check them against the
+   instructions supplied with the wand.
+3. Fill in `flashPaper` in the same file: whether it is included, how many shots it gives
+   and where to buy more. The question appears on the page once it is set. Check that your
+   courier will carry it. Many refuse flash paper and other flammable items.
 4. Replace the concept images in `app/assets/academy` with product photography. The page
    labels them as concepts wherever they appear.
 5. Add the Instagram URL in `app/data/academy.ts`. The footer link appears once it is set.

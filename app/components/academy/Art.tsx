@@ -11,7 +11,12 @@ const dimensions = {
   'castle-lit': [1524, 610],
   'castle-dark': [1524, 610],
   wand: [1460, 114],
-  'wand-detail': [1536, 1024],
+  'hall-lit-wide': [1536, 1024],
+  'hall-lit-tall': [1024, 1536],
+  'hall-dark-wide': [1536, 1024],
+  'hall-dark-tall': [1024, 1536],
+  'fireball-wide': [460, 460],
+  'fireball-tall': [410, 410],
   'seal-detail': [1024, 1536],
   'spell-cards': [1024, 1024],
   'gift-set': [1024, 1400],
@@ -24,6 +29,8 @@ const dimensions = {
   'letter-plate': [800, 1000],
   'wand-box-wide': [1536, 1024],
   'wand-box-tall': [1024, 1536],
+  'courtyard-wide': [1536, 1024],
+  'courtyard-tall': [1024, 1536],
 } satisfies Record<string, [number, number]>;
 
 export type ArtName = keyof typeof dimensions;

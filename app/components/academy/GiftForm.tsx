@@ -6,9 +6,16 @@ import {
   type FormEvent,
 } from 'react';
 import {Link, useActionData, useFetcher} from 'react-router';
-import {ArrowRight, Minus, Plus} from 'lucide-react';
+import {ArrowRight, Flame, Minus, Plus} from 'lucide-react';
 import {ProductPhoto, useShop} from '~/components/ShopExperience';
-import {contents, gift, giftPath, service, support} from '~/data/academy';
+import {
+  contents,
+  gift,
+  giftPath,
+  places,
+  service,
+  support,
+} from '~/data/academy';
 import {money} from '~/lib/catalog';
 import type {GiftProduct, GiftResult} from '~/lib/gift';
 import {
@@ -25,22 +32,40 @@ import {LetterSheet} from './Letter';
 const fields: {
   name: LetterField;
   label: string;
-  hint: string;
+  hint?: string;
   optional?: boolean;
+  /** Shares its row with the field beside it. */
+  half?: boolean;
 }[] = [
   {
     name: 'recipient',
     label: 'Who is it for?',
-    hint: 'Their name, just as you want it written.',
+    hint: 'With a Mr. or Ms., if you like.',
+    half: true,
   },
-  {name: 'sender', label: 'Who is it from?', hint: 'The name you sign with.'},
+  {
+    name: 'sender',
+    label: 'Who is it from?',
+    hint: 'The letter names you.',
+    half: true,
+  },
+  {
+    name: 'place',
+    label: 'Where exactly will it find them?',
+    hint: 'A room, a chair, a favourite corner. This address is only for the letter.',
+  },
+  {name: 'street', label: 'House and street', optional: true, half: true},
+  {name: 'town', label: 'Town or city', optional: true, half: true},
   {
     name: 'message',
     label: 'A few words from you',
-    hint: 'This goes above your signature.',
+    hint: 'Added by hand, in ink.',
     optional: true,
   },
 ];
+
+/** The count stays out of the way until someone is about to reach the limit. */
+const nearLimit = 10;
 
 export function GiftForm({
   product,
@@ -101,6 +126,13 @@ export function GiftForm({
     if (errors[field]) setErrors({...errors, [field]: undefined});
   };
 
+  const suggestPlace = () => {
+    const next = (places.indexOf(draft.place) + 1) % places.length;
+    onDraft({...draft, place: places[next]});
+    setErrors({...errors, place: undefined});
+    setActive('place');
+  };
+
   const submit = (event: FormEvent<HTMLFormElement>) => {
     const found = validateLetter(readLetter(new FormData(event.currentTarget)));
     if (Object.keys(found).length) {
@@ -147,21 +179,33 @@ export function GiftForm({
         </header>
         <LetterPreview draft={draft} active={active} />
         <div className="ac-fields">
-          {fields.map(({name, label, hint, optional}) => {
+          {fields.map(({name, label, hint, optional, half}) => {
             const Control = name === 'message' ? 'textarea' : 'input';
             const error = errors[name];
+            const left = letterLimits[name] - draft[name].length;
             return (
-              <div key={name} className="ac-field">
-                <label htmlFor={`letter-${name}`}>
-                  {label}
-                  {optional && <span> Optional</span>}
-                </label>
+              <div key={name} className="ac-field" data-half={half}>
+                <div className="ac-field-label">
+                  <label htmlFor={`letter-${name}`}>
+                    {label}
+                    {optional && <span> Optional</span>}
+                  </label>
+                  {name === 'place' && (
+                    <button
+                      type="button"
+                      className="ac-link"
+                      onClick={suggestPlace}
+                    >
+                      Suggest one
+                    </button>
+                  )}
+                </div>
                 <Control
                   id={`letter-${name}`}
                   name={name}
                   value={draft[name]}
                   maxLength={letterLimits[name]}
-                  required={!optional}
+                  required={name === 'recipient' || name === 'sender'}
                   autoComplete="off"
                   autoCapitalize={name === 'message' ? 'sentences' : 'words'}
                   enterKeyHint={name === 'message' ? 'enter' : 'next'}
@@ -170,15 +214,17 @@ export function GiftForm({
                   onChange={change}
                   onFocus={() => setActive(name)}
                   onBlur={() => setActive(undefined)}
-                  {...(name === 'message' ? {rows: 4} : {type: 'text'})}
+                  {...(name === 'message' ? {rows: 3} : {type: 'text'})}
                 />
                 <p className="ac-field-note" id={`letter-${name}-note`}>
                   <span data-error={error ? true : undefined}>
                     {error ?? hint}
                   </span>
-                  <span aria-hidden="true">
-                    {draft[name].length}/{letterLimits[name]}
-                  </span>
+                  {(name === 'message' || left <= nearLimit) && (
+                    <span aria-hidden="true">
+                      {draft[name].length}/{letterLimits[name]}
+                    </span>
+                  )}
                 </p>
               </div>
             );
@@ -206,7 +252,9 @@ export function GiftForm({
                 alt="Concept image of the complete set: the box, wand, sealed envelope and spell cards."
                 sizes="(min-width: 900px) 50vw, 100vw"
               />
-              <p className="ac-concept">Concept image.</p>
+              <p className="ac-concept">
+                Concept image. The real wand looks different.
+              </p>
             </>
           )}
         </div>
@@ -223,7 +271,9 @@ export function GiftForm({
 
           <ul className="ac-included" aria-label="What's included">
             {contents.map((item) => (
-              <li key={item.id}>{item.name}</li>
+              <li key={item.id}>
+                {item.name} {item.note && <span>{item.note}</span>}
+              </li>
             ))}
           </ul>
 
@@ -231,7 +281,7 @@ export function GiftForm({
             <p>
               {draft.recipient.trim() && draft.sender.trim() ? (
                 <>
-                  A letter to <strong>{draft.recipient.trim()}</strong>, signed{' '}
+                  A letter to <strong>{draft.recipient.trim()}</strong>, from{' '}
                   <strong>{draft.sender.trim()}</strong>.
                 </>
               ) : (
@@ -242,6 +292,15 @@ export function GiftForm({
               {draft.recipient.trim() ? 'Edit the letter' : 'Write the letter'}
             </a>
           </div>
+
+          <p className="ac-warning">
+            <Flame size={22} aria-hidden="true" />
+            <span>
+              This wand throws real fire. It is not for young children. An adult
+              must be in charge every time, following the instructions supplied
+              with it.
+            </span>
+          </p>
 
           {variant?.availableForSale ? (
             <>
@@ -363,23 +422,18 @@ export function GiftForm({
             )}
           </div>
 
-          <div className="ac-fine">
-            {storeDetails.shippingPolicy && (
-              <p>
+          {storeDetails.shippingPolicy && (
+            <p className="ac-fine">
+              <span>
                 {freeShipping
                   ? 'Free delivery within India.'
                   : 'We deliver within India.'}{' '}
                 <Link to={`/policies/${storeDetails.shippingPolicy.handle}`}>
                   Shipping policy
                 </Link>
-              </p>
-            )}
-            <p>
-              The wand makes a fire-like effect. It is not suitable for all
-              ages. A responsible adult must supervise and follow the
-              instructions supplied with it.
+              </span>
             </p>
-          </div>
+          )}
         </div>
       </section>
     </fetcher.Form>
@@ -407,7 +461,10 @@ function LetterPreview({
     const line =
       view.querySelector<HTMLElement>(
         `[data-line="${active ?? 'recipient'}"]`,
-      ) ?? view.querySelector<HTMLElement>('[data-line="sender"]');
+      ) ??
+      view.querySelector<HTMLElement>(
+        `[data-line="${active === 'message' ? 'sender' : 'recipient'}"]`,
+      );
     if (!line) return;
     const top =
       line.getBoundingClientRect().top - sheet.getBoundingClientRect().top;

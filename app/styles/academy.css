@@ -55,7 +55,7 @@ html:has(.academy) {
   --h2: clamp(2.5rem, 6vw, 5.75rem);
   --h3: clamp(1.6rem, 2.3vw, 2.15rem);
   --gutter: clamp(1.25rem, 5.5vw, 6rem);
-  --chapter: clamp(6rem, 13vw, 13rem);
+  --chapter: clamp(4.5rem, 9vw, 9rem);
   --slow: cubic-bezier(0.22, 0.8, 0.24, 1);
   --touch: max(44px, 2.75rem);
 
@@ -571,9 +571,19 @@ html:has(.academy) {
   justify-items: center;
   gap: 0.35rem;
 }
+.ac-hero-actions div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem 1.1rem;
+}
+.ac-hero-actions strong {
+  color: var(--champagne);
+  font-weight: 400;
+}
 .ac-hero-actions p {
   margin-bottom: 1.1rem;
-  font: 400 clamp(1.15rem, 1.65vw, 1.45rem) / 1.35 var(--book);
+  font: 400 clamp(1.25rem, min(2vw, 3.6svh), 1.8rem) / 1.32 var(--book);
   text-wrap: balance;
 }
 @media (max-aspect-ratio: 4/5) {
@@ -627,9 +637,7 @@ html:has(.academy) {
   .ac-hero-actions > :nth-child(2) {
     animation-delay: 1.15s;
   }
-  .ac-hero-actions > :nth-child(3) {
-    animation-delay: 1.3s;
-  }
+
   .ac-mist {
     animation: ac-drift 64s ease-in-out infinite alternate;
   }
@@ -735,7 +743,7 @@ html:has(.academy) {
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .ac-stage {
-      height: 200svh;
+      height: 155svh;
       view-timeline: --stage block;
     }
     .ac-scene {
@@ -802,7 +810,7 @@ html:has(.academy) {
 }
 .ac-letter-sheet {
   position: relative;
-  padding: 10cqi 11.5cqi 10.5cqi;
+  padding: 7.5cqi 11.5cqi 7.5cqi;
   background:
     linear-gradient(
       transparent calc(33.33% - 1px),
@@ -956,54 +964,72 @@ html:has(.academy) {
 }
 .ac-letter-crest {
   display: block;
-  width: 16.5cqi;
-  height: 16.5cqi;
+  width: 27cqi;
+  height: 24.75cqi;
   margin: 0 auto 1.4cqi;
-  color: #5a3c18;
+  color: #4a3116;
 }
 .ac-letter-name {
-  font: 400 7.1cqi/1.04 var(--display);
+  font: 400 4.9cqi/1.1 var(--display);
 }
-.ac-letter-office {
-  margin: 1.6cqi 0 5.4cqi;
-  color: #5d4322;
-  font: 400 3cqi/1.3 var(--book);
+/* Whatever is written by hand sits on the printed lines without moving them. */
+.ac-ink {
+  color: var(--quill);
+  font-family: var(--hand);
+  font-size: 1.62em;
+  line-height: 0;
+  overflow-wrap: anywhere;
+}
+.ac-letter-to {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2.2cqi;
+  align-items: first baseline;
+  margin-top: 5cqi;
+  font: 400 3.7cqi/1.44 var(--book);
+  text-align: left;
+}
+.ac-letter-to .ac-ink,
+.ac-letter-message .ac-ink {
+  display: block;
+  line-height: 1.02;
 }
 .ac-letter-body {
-  font: 400 3.6cqi/1.46 var(--book);
+  margin-top: 4.4cqi;
+  font: 400 3.7cqi/1.44 var(--book);
   text-align: left;
 }
 .ac-letter-body p {
-  margin-bottom: 2.5cqi;
+  margin-bottom: 2.2cqi;
 }
-.ac-letter-body .ac-hand {
-  color: var(--quill);
-  font-family: var(--hand);
-  overflow-wrap: anywhere;
-}
-.ac-letter-body .ac-letter-dear {
-  font-size: 7.4cqi;
-  line-height: 1.02;
-  text-wrap: balance;
-}
-.ac-letter-body .ac-letter-message {
-  margin-block: 3.2cqi;
-  font-size: 5.9cqi;
-  line-height: 1.1;
+.ac-letter-message {
+  padding-left: 4cqi;
   white-space: pre-line;
 }
 .ac-letter-body .ac-letter-close {
-  margin-bottom: 0.8cqi;
+  margin: 3.4cqi 0 1.6cqi;
 }
 .ac-letter-body .ac-letter-sign {
-  margin-bottom: 0;
-  font-size: 8.4cqi;
-  line-height: 1.05;
+  margin-bottom: 1.2cqi;
+  color: #3a2614;
+  font: 400 8.6cqi/1 var(--hand);
 }
-
+.ac-letter-body .ac-letter-rank {
+  margin: 0;
+  font-size: 3.2cqi;
+}
+.ac-letter-foot {
+  margin-top: 4.4cqi;
+  padding-top: 2.2cqi;
+  border-top: 1px solid rgb(107 74 34 / 0.34);
+  color: #5d4322;
+  font: 400 3cqi/1.3 var(--book);
+}
 /* ---------- Opening the envelope ---------- */
 .ac-post {
-  --closed-gap: 6.5rem;
+  /* The open letter is about one and a half times as tall as it is wide. */
+  --table: min(100vw - 2 * var(--gutter), 37.5rem, 60svh);
+  --closed-gap: calc(var(--table) * 0.3);
   scroll-margin-top: calc(var(--closed-gap) * -0.8);
   position: relative;
   display: grid;
@@ -1038,7 +1064,7 @@ html:has(.academy) {
   position: relative;
   display: grid;
   place-items: center;
-  width: min(100%, 37.5rem, 74svh);
+  width: var(--table);
 }
 .ac-post-table > * {
   grid-area: 1 / 1;
@@ -1477,11 +1503,6 @@ html:has(.academy) {
 .ac-post-hint {
   translate: 0 calc(var(--closed-gap) * -1.25);
 }
-@media (max-width: 699px) {
-  .ac-post {
-    --closed-gap: 4.5rem;
-  }
-}
 
 /* ---------- The wand ---------- */
 .ac-wand {
@@ -1532,8 +1553,25 @@ html:has(.academy) {
 .ac-wand-body picture {
   display: block;
 }
+.ac-wand-body::after {
+  content: '';
+  position: absolute;
+  top: 40%;
+  left: 99.6%;
+  width: 11%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 214 140 / 0.95),
+    rgb(255 138 52 / 0.5) 16%,
+    rgb(214 90 40 / 0.16) 48%,
+    transparent
+  );
+  pointer-events: none;
+}
 .ac-wand-dark {
-  filter: brightness(0.36) saturate(0.75)
+  filter: brightness(0.5) saturate(0.85)
     drop-shadow(0 2.4rem 1.6rem rgb(0 0 0 / 0.75));
 }
 .ac-wand-lit {
@@ -1552,7 +1590,7 @@ html:has(.academy) {
   align-items: baseline;
   justify-content: space-between;
   gap: 1rem 3rem;
-  padding: clamp(3rem, 7vw, 7rem) var(--gutter) 0;
+  padding: clamp(3rem, 7vw, 7rem) var(--gutter) clamp(4rem, 9vw, 9rem);
 }
 @media (max-aspect-ratio: 4/5) {
   .ac-wand h2 {
@@ -1625,7 +1663,6 @@ html:has(.academy) {
 
 .ac-film {
   position: relative;
-  margin-top: clamp(4rem, 9vw, 9rem);
 }
 .ac-film video {
   display: block;
@@ -1645,60 +1682,435 @@ html:has(.academy) {
   margin-top: 0.9rem;
   color: var(--parchment);
 }
-.ac-film-pending img {
-  height: clamp(30rem, 52vw, 52rem);
-  object-fit: cover;
-  object-position: 34% 50%;
+/* ---------- It throws real fire ---------- */
+/*
+ * One photograph in two lights. The plate is always exactly as big as the picture,
+ * so the wand's tip and the ball of fire can be placed as percentages of it.
+ */
+.ac-fire {
+  position: relative;
+  background: var(--night);
 }
-.ac-film-pending::after {
+.ac-fire-scene {
+  --plate: max(100vw, 150svh);
+  --ratio: 1.5;
+  --tip-x: 54.2;
+  --tip-y: 47.6;
+  --ball-x: 73.1;
+  --ball-y: 46.2;
+  --ball: 30%;
+  position: relative;
+  height: 100svh;
+  min-height: 20rem;
+  overflow: clip;
+  isolation: isolate;
+  background: #03060f;
+  /* Its pictures and its flicker cost nothing until someone scrolls near. */
+  content-visibility: auto;
+}
+.ac-fire-plate {
+  container-type: size;
+  position: absolute;
+  top: 50%;
+  left: calc((100% - var(--plate)) * 0.55);
+  width: var(--plate);
+  aspect-ratio: var(--ratio);
+  translate: 0 -50%;
+}
+.ac-fire-plate :is(picture, img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ac-fire-plate > * {
+  position: absolute;
+  inset: 0;
+}
+.ac-fire-bloom {
+  background: radial-gradient(
+    circle at calc(var(--ball-x) * 1%) calc(var(--ball-y) * 1%),
+    rgb(255 226 160 / 0.85),
+    rgb(255 158 66 / 0.36) 20%,
+    rgb(255 116 40 / 0.12) 44%,
+    transparent 66%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+.ac-fire-plate > .ac-fireball {
+  inset: calc(var(--ball-y) * 1%) auto auto calc(var(--ball-x) * 1%);
+  width: var(--ball);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+.ac-fireball::before {
+  content: '';
+  position: absolute;
+  inset: -90%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 160 70 / 0.42),
+    rgb(255 122 44 / 0.15) 45%,
+    transparent
+  );
+}
+[data-shot='lit'] .ac-fireball::before {
+  content: none;
+}
+.ac-fire-scene::after {
   content: '';
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(
-      var(--coal),
-      rgb(17 16 24 / 0) 22% 44%,
-      rgb(11 16 32 / 0.9) 84%,
-      var(--night)
-    ),
-    linear-gradient(270deg, rgb(11 16 32 / 0.72), rgb(11 16 32 / 0) 56%);
+  background: linear-gradient(
+    var(--coal),
+    rgb(3 6 15 / 0.4) 16%,
+    rgb(3 6 15 / 0) 34% 64%,
+    rgb(8 12 26 / 0.78) 86%,
+    var(--night)
+  );
+  pointer-events: none;
 }
-.ac-film-pending figcaption {
+.ac-fire-sparks {
   position: absolute;
   z-index: 1;
-  right: 0;
-  bottom: 0;
-  width: min(100%, 38rem);
-  padding-block: 0 clamp(2.5rem, 6vw, 6rem);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
-
-/* ---------- What is inside ---------- */
-.ac-contents {
-  padding: var(--chapter) var(--gutter);
+.ac-fire h2 {
+  position: absolute;
+  z-index: 2;
+  top: clamp(3.5rem, 14svh, 9rem);
+  left: var(--gutter);
+  font-size: clamp(3rem, min(8.4vw, 14svh), 11rem);
+  line-height: 0.92;
 }
-.ac-contents header {
+.ac-fire h2 span {
+  display: block;
+}
+.ac-fire-controls .ac-lead {
+  max-width: none;
+  margin-bottom: 1rem;
+  color: var(--ivory);
+  text-wrap: balance;
+}
+.ac-fire-controls {
+  position: absolute;
+  z-index: 2;
+  inset: auto var(--gutter) clamp(1.25rem, 6svh, 4rem);
   display: flex;
   flex-wrap: wrap;
   align-items: end;
   justify-content: space-between;
-  gap: 1.5rem 4rem;
-  margin-bottom: clamp(3.5rem, 8vw, 8rem);
+  gap: 1rem 2rem;
 }
-.ac-contents h2 {
-  max-width: 15ch;
+@media (max-aspect-ratio: 4/5) {
+  .ac-fire-scene {
+    --plate: max(100vw, min(66.7svh, 128vw));
+    --ratio: 0.6667;
+    --tip-x: 61.2;
+    --tip-y: 42.6;
+    --ball-x: 77.6;
+    --ball-y: 38.5;
+    --ball: 40%;
+  }
+  .ac-fire-plate {
+    top: 0;
+    left: calc((100% - var(--plate)) * 0.5);
+    translate: none;
+  }
+  .ac-fire h2 {
+    top: clamp(3rem, 9svh, 9rem);
+    font-size: clamp(3rem, min(16vw, 9.5svh), 9rem);
+  }
 }
-.ac-contents header .ac-concept {
-  max-width: 26ch;
+/* On phones the purchase bar sits over the foot of the scene. */
+@media (max-width: 899px) and (min-height: 30.01rem) {
+  .ac-fire-controls {
+    bottom: calc(6rem + env(safe-area-inset-bottom));
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-shot='waiting'] .ac-fire-lit {
+    opacity: 0;
+  }
+  [data-shot='waiting'] h2 {
+    opacity: 0.16;
+  }
+  /* A single flash per press, well under the three a second that can cause harm. */
+  [data-shot='firing'] {
+    --shot: 1.6s linear both;
+    .ac-fire-lit {
+      animation: ac-hall-lights var(--shot);
+    }
+    .ac-fire-bloom {
+      animation: ac-hall-bloom var(--shot);
+    }
+    .ac-fireball {
+      animation: ac-fireball var(--shot);
+    }
+    h2 {
+      animation: ac-hall-words var(--shot);
+    }
+  }
+  [data-shot='lit'] .ac-fireball {
+    animation: ac-lick 1.9s ease-in-out infinite alternate;
+  }
+  [data-shot='lit'] .ac-fire-lit {
+    animation: ac-gutter 2.3s ease-in-out infinite alternate;
+  }
+  [data-effects='lite'] [data-shot='lit'] :is(.ac-fireball, .ac-fire-lit) {
+    animation: none;
+  }
+}
+/*
+ * The photograph already contains the landed fireball, so the hall only lights up
+ * as the flying one covers that spot. Until then the glow travels with the ball.
+ */
+@keyframes ac-fireball {
+  0%,
+  8% {
+    opacity: 0;
+    transform: translate(
+        calc((var(--tip-x) - var(--ball-x)) * 1cqw),
+        calc((var(--tip-y) - var(--ball-y)) * 1cqh)
+      )
+      scale(0.03);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(
+        calc((var(--tip-x) - var(--ball-x)) * 1cqw),
+        calc((var(--tip-y) - var(--ball-y)) * 1cqh)
+      )
+      scale(0.13);
+    animation-timing-function: cubic-bezier(0.2, 0.5, 0.4, 1);
+  }
+  23% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1.02);
+    animation-timing-function: ease-out;
+  }
+  34% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1.12);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    opacity: 0.5;
+    transform: translate(0, 0) scale(1);
+  }
+}
+@keyframes ac-hall-lights {
+  0%,
+  18.5% {
+    opacity: 0;
+    animation-timing-function: ease-in;
+  }
+  25%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ac-hall-bloom {
+  0%,
+  17% {
+    opacity: 0;
+    animation-timing-function: ease-in;
+  }
+  26% {
+    opacity: 0.9;
+    animation-timing-function: ease-out;
+  }
+  68%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ac-hall-words {
+  0%,
+  15% {
+    opacity: 0.16;
+  }
+  26%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ac-lick {
+  0% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  34% {
+    opacity: 0.74;
+    transform: scale(1.05) rotate(1.4deg);
+  }
+  62% {
+    opacity: 0.4;
+    transform: scale(0.98) rotate(-1.2deg);
+  }
+  100% {
+    opacity: 0.68;
+    transform: scale(1.035) rotate(0.6deg);
+  }
+}
+@keyframes ac-gutter {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.9;
+  }
+  55% {
+    opacity: 0.97;
+  }
+  78% {
+    opacity: 0.88;
+  }
+}
+
+/* The wand, turned round so that its tip starts the first step. */
+.ac-how {
+  padding: clamp(2.5rem, 5vw, 5rem) var(--gutter) var(--chapter);
+}
+.ac-how-wand {
+  display: block;
+  width: calc(100% + var(--gutter));
+  scale: -1 1;
+  filter: drop-shadow(0 1.6rem 1.2rem rgb(0 0 0 / 0.55));
+}
+.ac-how ol {
+  display: grid;
+  gap: 1.9rem;
+  margin-top: 2.25rem;
+  counter-reset: step;
+}
+.ac-how li {
+  counter-increment: step;
+}
+.ac-how li h3::before {
+  content: counter(step);
+  content: counter(step) / '';
+  display: inline-block;
+  min-width: 1.5em;
+  color: var(--gold);
+}
+.ac-how li p {
+  max-width: 34ch;
+  margin-top: 0.5rem;
+  color: var(--parchment);
+}
+.ac-how-notes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem 3rem;
+  margin-top: clamp(2rem, 3.5vw, 3.25rem);
+}
+.ac-how-notes .ac-lead {
+  max-width: 40ch;
+  color: var(--champagne);
+}
+.ac-how-notes p:last-child {
+  color: var(--parchment);
+}
+@media (min-width: 800px) {
+  .ac-how {
+    container-type: inline-size;
+  }
+  /* At this width the trigger stands exactly over the third column. */
+  .ac-how-wand {
+    width: 81.5%;
+  }
+  .ac-how ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    margin-top: 0;
+  }
+  .ac-how li {
+    position: relative;
+    padding: clamp(3rem, 5vw, 5rem) 2.5rem 0 0;
+  }
+  .ac-how li h3::before {
+    display: block;
+    margin-bottom: 0.15em;
+  }
+  /* Leader lines from the tip and the trigger down to their steps. */
+  .ac-how li:not(:nth-child(2))::before {
+    content: '';
+    position: absolute;
+    top: -4cqw;
+    left: 0;
+    height: calc(4cqw + clamp(3rem, 5vw, 5rem) - 0.9rem);
+    border-left: 1px solid rgb(214 179 106 / 0.6);
+  }
+}
+
+/* ---------- What is inside ---------- */
+/*
+ * Every item grows in proportion to its picture's shape (--r), so each row comes
+ * out exactly the same height and fills the width. The heading takes a place in
+ * the first row instead of a row of its own.
+ */
+.ac-contents {
+  --wide: min(100vw - 2 * var(--gutter), 94rem);
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(2.25rem, 3.6vw, 3.75rem) clamp(1.25rem, 2.2vw, 2.5rem);
+  max-width: calc(94rem + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: var(--chapter) var(--gutter);
 }
 .ac-contents ul {
-  display: grid;
-  gap: clamp(4rem, 7.5vw, 8rem) clamp(1.5rem, 4vw, 4.5rem);
+  display: contents;
+}
+.ac-contents :is(header, li) {
+  flex: var(--r) 1 calc(var(--r) * 0.245 * var(--wide));
+  min-width: 0;
+}
+.ac-contents header {
+  --r: 1.25;
+}
+[data-item='wand'],
+[data-item='box'] {
+  --r: 1.5;
+}
+[data-item='letter'] {
+  --r: 0.8;
+}
+[data-item='envelope'] {
+  --r: 0.667;
+}
+[data-item='spells'] {
+  --r: 1;
+}
+.ac-contents h2 {
+  font-size: clamp(2.25rem, 3.5vw, 3.75rem);
+}
+.ac-contents .ac-concept {
+  max-width: 30ch;
+  margin-top: 1.1rem;
 }
 .ac-plate {
   display: block;
+  aspect-ratio: var(--r);
   overflow: hidden;
 }
 .ac-plate img {
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
   transition:
     scale 1.6s var(--slow),
     filter 0.9s;
@@ -1707,86 +2119,116 @@ html:has(.academy) {
   scale: 1.03;
   filter: brightness(1.18);
 }
-.ac-contents li > div {
-  margin-top: 1.5rem;
+.ac-contents h3 {
+  margin-top: 1rem;
+  font-size: clamp(1.4rem, 1.7vw, 1.75rem);
 }
 .ac-contents li p {
   max-width: 38ch;
-  margin-top: 0.6rem;
+  margin-top: 0.4rem;
   color: var(--parchment);
 }
-@media (min-width: 800px) {
-  .ac-contents ul {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-  }
-  [data-item='wand'] {
-    grid-column: 1 / span 7;
-  }
-  [data-item='letter'] {
-    grid-column: 9 / -1;
-    margin-top: 7vw;
-  }
-  [data-item='envelope'] {
-    grid-column: 2 / span 4;
-    margin-top: -8vw;
-  }
-  [data-item='spells'] {
-    grid-column: 7 / span 5;
-    margin-top: 5vw;
-  }
-  [data-item='box'] {
-    grid-column: 1 / span 12;
-    display: grid;
-    grid-template-columns: subgrid;
-    align-items: end;
-  }
-  [data-item='box'] .ac-plate {
-    grid-column: 1 / span 8;
-  }
-  [data-item='box'] > div {
-    grid-column: 9 / -1;
-    margin: 0;
-  }
-}
 @media (max-width: 799px) {
-  /* Alternating bleeds give one column a rhythm without shrinking the pictures. */
-  .ac-contents li:nth-child(odd) .ac-plate {
-    margin-left: calc(var(--gutter) * -1);
+  .ac-contents {
+    display: block;
   }
-  .ac-contents li:nth-child(even) .ac-plate {
-    margin-right: calc(var(--gutter) * -1);
+  .ac-contents ul {
+    display: flex;
+    gap: 1rem;
+    margin: 1.75rem calc(var(--gutter) * -1) 0;
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
   }
-  .ac-contents li:nth-child(even) > div {
-    padding-left: 1.75rem;
+  /* The next picture always shows at the edge, which is what invites the swipe. */
+  .ac-contents .ac-plate {
+    animation: none;
+  }
+  .ac-contents li {
+    --r: 0.8;
+    flex: 0 0 min(72vw, 20rem);
+    scroll-snap-align: start;
   }
 }
 
 /* ---------- Unboxing ---------- */
 .ac-story {
   --shadow: #04060d;
+  /* The box base sits at the same height on every screen, clear of the words. */
+  --frame: min(100vw, 142svh);
+  --frame-top: calc(75svh - 0.83 * var(--frame) / 1.5);
+  --words: clamp(5.5rem, 15svh, 9rem);
   position: relative;
+  height: 100svh;
+  min-height: 20rem;
+  overflow: clip;
+  isolation: isolate;
   background: var(--shadow);
 }
-.ac-story h2,
-.ac-story .ac-concept,
-.ac-story-end {
-  padding-inline: var(--gutter);
+.ac-story ol,
+.ac-story li {
+  position: absolute;
+  inset: 0;
 }
-.ac-story-view {
-  position: relative;
-  padding-block: var(--chapter);
-}
+/* A slow step closer with every moment. */
 .ac-story ol {
-  display: grid;
-  gap: 4rem;
-  margin-block: 3rem 5rem;
+  scale: calc(1 + 0.014 * var(--now));
+  transform-origin: 50% 58%;
+  transition: scale 3s ease-out;
+}
+/* Earlier pictures stay underneath, so each change is something taken away. */
+.ac-story li {
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+.ac-story li[data-shown] {
+  opacity: 1;
+}
+.ac-story picture {
+  position: absolute;
+  top: var(--frame-top);
+  left: 50%;
+  width: var(--frame);
+  translate: -50% 0;
+}
+.ac-story picture::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  background:
+    linear-gradient(
+      90deg,
+      var(--shadow),
+      rgb(4 6 13 / 0) 15% 85%,
+      var(--shadow)
+    ),
+    linear-gradient(var(--shadow), rgb(4 6 13 / 0) 16% 78%, var(--shadow));
+}
+.ac-story li:last-child {
+  background: var(--shadow);
+}
+.ac-story li p,
+.ac-story-end {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 var(--words);
+  padding-inline: var(--gutter);
+  opacity: 0;
+  translate: 0 0.9rem;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+  transition:
+    opacity 0.45s,
+    translate 0.7s var(--slow);
 }
 .ac-story li p {
-  padding: 1.5rem var(--gutter) 0;
   font: 400 clamp(1.7rem, 3.2vw, 3.1rem) / 1.12 var(--display);
 }
 .ac-story-end {
-  font: 400 var(--h2) / 1.06 var(--display);
+  font: 400 clamp(1.9rem, 4.4vw, 4.25rem) / 1.08 var(--display);
 }
 .ac-story-end span {
   display: block;
@@ -1794,316 +2236,157 @@ html:has(.academy) {
 .ac-story-end span:last-child {
   color: var(--champagne);
 }
-.ac-story-end + .ac-concept {
-  margin-top: 1.5rem;
+.ac-story li[data-current] p,
+.ac-story[data-now='5'] .ac-story-end {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 0.3s;
 }
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .ac-story {
-      height: 470svh;
-      view-timeline: --story block;
-    }
-    /* The box base sits at the same height on every screen, clear of the words. */
-    .ac-story-view {
-      --frame: min(100vw, 142svh);
-      --frame-top: calc(75svh - 0.83 * var(--frame) / 1.5);
-      position: sticky;
-      top: 0;
-      height: 100svh;
-      min-height: 20rem;
-      padding: 0;
-      overflow: clip;
-      isolation: isolate;
-    }
-    :where(
-      .ac-story-view > *,
-      .ac-story li,
-      .ac-story li p,
-      .ac-story picture
-    ) {
-      animation: linear both;
-      animation-timeline: --story;
-      animation-range: contain;
-    }
-    .ac-story ol {
-      position: absolute;
-      inset: 0;
-      margin: 0;
-      animation: none;
-    }
-    .ac-story li {
-      position: absolute;
-      inset: 0;
-    }
-    .ac-story picture {
-      position: absolute;
-      top: var(--frame-top);
-      left: 50%;
-      width: var(--frame);
-      translate: -50% 0;
-      transform-origin: 50% 55%;
-    }
-    .ac-story picture::after {
-      content: '';
-      position: absolute;
-      inset: -1px;
-      background:
-        linear-gradient(
-          90deg,
-          var(--shadow),
-          rgb(4 6 13 / 0) 15% 85%,
-          var(--shadow)
-        ),
-        linear-gradient(var(--shadow), rgb(4 6 13 / 0) 16% 78%, var(--shadow));
-    }
-    .ac-story li p {
-      position: absolute;
-      z-index: 1;
-      inset: auto 0 0;
-      padding-bottom: clamp(3.5rem, 9.5svh, 7rem);
-      text-align: center;
-    }
-    .ac-story h2,
-    .ac-story-end {
-      position: absolute;
-      z-index: 2;
-      inset: 0;
-      display: grid;
-      place-content: center;
-      text-align: center;
-    }
-    .ac-story h2 {
-      font-size: clamp(3rem, 9vw, 9.5rem);
-    }
-    .ac-story .ac-story-end {
-      animation: none;
-    }
-    .ac-story-end span {
-      animation: ac-line-end linear both;
-      animation-timeline: --story;
-      animation-range: contain 82% contain 90%;
-    }
-    .ac-story-end span:last-child {
-      animation-range: contain 88% contain 97%;
-    }
-    .ac-story .ac-story-end + .ac-concept {
-      position: absolute;
-      z-index: 2;
-      right: 0;
-      bottom: 1.25rem;
-      margin: 0;
-      animation-name: ac-note;
-    }
-
-    .ac-story h2 {
-      animation-name: ac-title;
-    }
-    [data-beat='2'] {
-      animation-name: ac-frame-2;
-    }
-    [data-beat='3'] {
-      animation-name: ac-frame-3;
-    }
-    [data-beat='4'] {
-      animation-name: ac-frame-4;
-    }
-    [data-beat='5'] {
-      background: var(--shadow);
-      animation-name: ac-frame-5;
-    }
-    .ac-story li picture {
-      animation-name: ac-lean-in;
-    }
-    [data-beat='1'] p {
-      animation-name: ac-line-1;
-    }
-    [data-beat='2'] p {
-      animation-name: ac-line-2;
-    }
-    [data-beat='3'] p {
-      animation-name: ac-line-3;
-    }
-    [data-beat='4'] p {
-      animation-name: ac-line-4;
-    }
-    .ac-story [data-beat='5'] p {
-      inset: 0;
-      display: grid;
-      place-content: center;
-      padding-bottom: 0;
-      animation-name: ac-line-5;
-    }
-
-    @media (max-aspect-ratio: 4/5) {
-      .ac-story-view {
-        --frame: min(100vw, 64svh);
-        --frame-top: calc(61svh - 0.63 * var(--frame) * 1.5);
-      }
-      .ac-story li p {
-        inset: 67svh 0 auto;
-        padding-bottom: 0;
-        text-wrap: balance;
-      }
-    }
+.ac-story h2 {
+  position: absolute;
+  z-index: 1;
+  inset: clamp(4.25rem, 10svh, 7rem) 0 auto;
+  padding-inline: var(--gutter);
+  opacity: 0;
+  font-size: clamp(2.75rem, 5.4vw, 5.75rem);
+  text-align: center;
+  pointer-events: none;
+  translate: 0 -5svh;
+  transition:
+    opacity 0.6s,
+    translate 0.9s var(--slow);
+}
+.ac-story[data-now='0'] h2 {
+  opacity: 1;
+  translate: 0 0;
+}
+/* Clear of the header, which stays on screen at this size. */
+@media (min-width: 900px) {
+  .ac-story h2 {
+    top: max(7rem, 14svh);
+  }
+  .ac-post {
+    padding-top: max(7.5rem, 14svh);
   }
 }
-@keyframes ac-lean-in {
+.ac-story > .ac-concept {
+  position: absolute;
+  z-index: 1;
+  right: var(--gutter);
+  bottom: 1.6rem;
+}
+.ac-story-next {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+}
+.ac-story-next:disabled {
+  visibility: hidden;
+}
+.ac-story-next:focus-visible {
+  outline-offset: -6px;
+}
+.ac-story-controls {
+  position: absolute;
+  z-index: 3;
+  bottom: clamp(1rem, 4svh, 2.25rem);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: min(100% - 2 * var(--gutter), 26rem);
+  translate: -50% 0;
+}
+.ac-story-controls > button {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  margin-left: -0.7rem;
+}
+.ac-story-controls > div {
+  display: flex;
+  flex: 1;
+}
+.ac-story-controls div button {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: var(--touch);
+}
+.ac-story-controls div button::before,
+.ac-story-controls div button > span {
+  content: '';
+  position: absolute;
+  top: calc(50% - 1.5px);
+  left: 3px;
+  width: calc(100% - 6px);
+  height: 3px;
+  background: rgb(245 240 230 / 0.3);
+}
+.ac-story-controls div button:is([data-seen], [aria-current])::before {
+  background: var(--champagne);
+}
+.ac-story-controls div button[aria-current]:has(span)::before {
+  background: rgb(245 240 230 / 0.3);
+}
+.ac-story-controls div button > span {
+  background: var(--champagne);
+  transform-origin: 0 50%;
+  animation: ac-fill linear both;
+}
+@keyframes ac-fill {
   from {
-    scale: 1;
-  }
-  to {
-    scale: 1.09;
+    transform: scaleX(0);
   }
 }
-@keyframes ac-title {
-  0%,
-  9% {
-    opacity: 1;
-    translate: 0 0;
+@media (max-aspect-ratio: 4/5) {
+  .ac-story {
+    --frame: min(100vw, 64svh);
+    --frame-top: calc(61svh - 0.63 * var(--frame) * 1.5);
   }
-  15%,
-  100% {
-    opacity: 0;
-    translate: 0 -12svh;
+  .ac-story li p,
+  .ac-story-end {
+    inset: 66svh 0 auto;
   }
-}
-@keyframes ac-note {
-  0%,
-  78% {
-    opacity: 1;
-  }
-  82%,
-  100% {
-    opacity: 0;
+  /* The fire's long reflection would otherwise run behind the words. */
+  .ac-story li:last-child picture::after {
+    background: linear-gradient(
+      var(--shadow),
+      rgb(4 6 13 / 0) 14% 58%,
+      rgb(4 6 13 / 0.84) 70%,
+      var(--shadow)
+    );
   }
 }
-@keyframes ac-frame-2 {
-  0%,
-  29% {
-    opacity: 0;
+/* On phones the purchase bar sits over the foot of the screen. */
+@media (max-width: 899px) and (min-height: 30.01rem) {
+  .ac-story-controls {
+    bottom: calc(5.25rem + env(safe-area-inset-bottom));
   }
-  33%,
-  100% {
-    opacity: 1;
-  }
-}
-@keyframes ac-frame-3 {
-  0%,
-  44% {
-    opacity: 0;
-  }
-  48%,
-  100% {
-    opacity: 1;
+  .ac-story > .ac-concept {
+    top: 1.1rem;
+    bottom: auto;
   }
 }
-@keyframes ac-frame-4 {
-  0%,
-  59% {
-    opacity: 0;
+/* No script: the same pictures, side by side in a row. */
+.ac-story:not([data-ready]) {
+  & ol {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
   }
-  63%,
-  100% {
+  & li {
+    position: relative;
+    inset: auto;
+    flex: none;
+    width: 100%;
     opacity: 1;
   }
-}
-@keyframes ac-frame-5 {
-  0%,
-  72% {
-    opacity: 0;
-  }
-  76%,
-  100% {
+  & li p {
     opacity: 1;
-  }
-}
-@keyframes ac-line-1 {
-  0%,
-  15% {
-    opacity: 0;
-    translate: 0 1.5rem;
-  }
-  18%,
-  28% {
-    opacity: 1;
-    translate: 0 0;
-  }
-  31%,
-  100% {
-    opacity: 0;
-    translate: 0 -1rem;
-  }
-}
-@keyframes ac-line-2 {
-  0%,
-  31% {
-    opacity: 0;
-    translate: 0 1.5rem;
-  }
-  34%,
-  43% {
-    opacity: 1;
-    translate: 0 0;
-  }
-  46%,
-  100% {
-    opacity: 0;
-    translate: 0 -1rem;
-  }
-}
-@keyframes ac-line-3 {
-  0%,
-  46% {
-    opacity: 0;
-    translate: 0 1.5rem;
-  }
-  49%,
-  58% {
-    opacity: 1;
-    translate: 0 0;
-  }
-  61%,
-  100% {
-    opacity: 0;
-    translate: 0 -1rem;
-  }
-}
-@keyframes ac-line-4 {
-  0%,
-  61% {
-    opacity: 0;
-    translate: 0 1.5rem;
-  }
-  64%,
-  71% {
-    opacity: 1;
-    translate: 0 0;
-  }
-  74%,
-  100% {
-    opacity: 0;
-    translate: 0 -1rem;
-  }
-}
-@keyframes ac-line-5 {
-  0%,
-  74% {
-    opacity: 0;
-  }
-  77%,
-  80% {
-    opacity: 1;
-  }
-  83%,
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes ac-line-end {
-  from {
-    opacity: 0;
-    translate: 0 1.5rem;
+    translate: none;
   }
 }
 
@@ -2119,13 +2402,26 @@ html:has(.academy) {
 }
 .ac-fields {
   display: grid;
-  gap: 1.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 1rem;
   align-content: start;
 }
+.ac-field:not([data-half]) {
+  grid-column: 1 / -1;
+}
+.ac-field-label {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin-bottom: 0.5rem;
+}
+.ac-field-label .ac-link {
+  flex-shrink: 0;
+  margin-block: -0.7rem;
+}
 .ac-field label {
-  display: block;
-  margin-bottom: 0.55rem;
-  font: 400 1.4rem/1.2 var(--display);
+  font: 400 1.35rem/1.2 var(--display);
 }
 .ac-field label span {
   margin-left: 0.35rem;
@@ -2178,6 +2474,9 @@ html:has(.academy) {
 :is(
   [data-active='recipient'] [data-line='recipient'],
   [data-active='sender'] [data-line='sender'],
+  [data-active='place'] [data-line='place'],
+  [data-active='street'] [data-line='street'],
+  [data-active='town'] [data-line='town'],
   [data-active='message'] [data-line='message']
 ) {
   text-shadow: 0 0 0.35em rgb(138 104 232 / 0.5);
@@ -2264,6 +2563,16 @@ html:has(.academy) {
   left: var(--gutter);
 }
 @media (max-width: 899px) {
+  /* Just the open box: everything else in the set has been on screen already. */
+  .ac-purchase-photo {
+    aspect-ratio: 4 / 3;
+  }
+  .ac-purchase-photo :is(picture, img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-position: 50% 17%;
+  }
   .ac-purchase-photo::after {
     content: '';
     position: absolute;
@@ -2279,8 +2588,8 @@ html:has(.academy) {
 .ac-purchase-panel {
   display: grid;
   align-content: center;
-  gap: 1.6rem;
-  padding: 3rem var(--gutter) var(--chapter);
+  gap: 1.35rem;
+  padding: 1.75rem var(--gutter) var(--chapter);
 }
 .ac-purchase h2 {
   font-size: clamp(2.4rem, 4.4vw, 4.4rem);
@@ -2304,12 +2613,29 @@ html:has(.academy) {
   font-weight: 400;
 }
 .ac-included li {
-  padding-block: 0.6rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding-block: 0.45rem;
   border-bottom: 1px solid rgb(207 196 174 / 0.2);
   font: 400 1.2rem/1.3 var(--book);
 }
 .ac-included li:first-child {
   border-top: 1px solid rgb(207 196 174 / 0.2);
+}
+.ac-included span {
+  color: var(--champagne);
+}
+.ac-warning {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.8rem;
+  color: var(--ivory);
+}
+.ac-warning svg {
+  margin-top: 0.1rem;
+  color: #ff9d4d;
 }
 .ac-recap {
   display: flex;
@@ -2423,7 +2749,7 @@ html:has(.academy) {
   }
   .ac-purchase-panel {
     max-width: 40rem;
-    padding: clamp(5rem, 9vw, 9rem) var(--gutter) clamp(5rem, 9vw, 9rem)
+    padding: clamp(5rem, 7vw, 7rem) var(--gutter) clamp(4rem, 7vw, 7rem)
       clamp(1.5rem, 3vw, 3.5rem);
   }
 }
@@ -2512,7 +2838,7 @@ html:has(.academy) {
   padding-bottom: 1.6rem;
   color: var(--parchment);
 }
-.ac-questions details div p + p {
+.ac-questions details p + p {
   margin-top: 0.8rem;
 }
 @media (min-width: 900px) {
@@ -2647,7 +2973,6 @@ html:has(.academy) {
     :is(
       .ac-wand-copy,
       .ac-contents header,
-      .ac-contents li > div,
       .ac-personalise header,
       .ac-purchase h2,
       .ac-assurances h2,

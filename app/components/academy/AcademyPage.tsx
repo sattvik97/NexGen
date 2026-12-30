@@ -12,6 +12,7 @@ import {LetterExperience} from './LetterExperience';
 import {Lantern} from './Light';
 import {Assurances, Questions} from './Questions';
 import {Unboxing} from './Unboxing';
+import {WandFire} from './WandFire';
 import {WandReveal} from './WandReveal';
 
 const draftKey = 'nexgen-letter';
@@ -137,10 +138,11 @@ export function AcademyPage({
     if (!target || effects === 'still' || event.metaKey || event.ctrlKey)
       return;
     event.preventDefault();
-    glideTo(target, 2600);
+    glideTo(target, 2200);
   };
 
   const variant = product?.selectedOrFirstAvailableVariant;
+  const animate = effects === 'full' || effects === 'lite';
 
   return (
     <div
@@ -155,15 +157,18 @@ export function AcademyPage({
         <Hero dust={dust} onEnter={enter} />
         <LetterExperience
           draft={draft}
-          animate={effects === 'full' || effects === 'lite'}
+          animate={animate}
           onOpened={() => publish('custom_letter_opened', {})}
         />
-        <WandReveal
+        <WandReveal product={product} />
+        <WandFire
           product={product}
+          animate={animate}
+          onFired={() => publish('custom_wand_fired', {})}
           onFilmPlayed={() => publish('custom_gift_film_played', {})}
         />
         <Contents />
-        <Unboxing />
+        <Unboxing animate={animate} />
         <GiftForm
           product={product}
           reachable={reachable}

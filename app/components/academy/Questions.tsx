@@ -2,7 +2,7 @@ import type {ReactNode} from 'react';
 import {Link} from 'react-router';
 import {Plus} from 'lucide-react';
 import {useShop} from '~/components/ShopExperience';
-import {contents, reviews, service, support} from '~/data/academy';
+import {contents, flashPaper, reviews, service, support} from '~/data/academy';
 import type {GiftProduct} from '~/lib/gift';
 import {letterLimits} from '~/lib/personalisation';
 
@@ -74,33 +74,50 @@ export function Questions({product}: {product: GiftProduct | null}) {
       'What comes inside the box?',
       <p key="answer">
         {product?.included?.value ??
-          `${contents.map((item) => item.name).join(', ')}.`}
+          `${contents.map((item) => item.name).join(', ')}. The wand comes with its USB charging cable.`}
       </p>,
     ],
     [
       'Can I personalise the letter?',
       <p key="answer">
-        Yes. You choose the name it is written to, the name it is signed with
-        and, if you like, a message of up to {letterLimits.message} characters.
-        The <a href="#personalise">preview</a> shows the wording exactly as you
-        have entered it.
+        Yes. You choose their name, the address written on it and who put their
+        name forward. You can add a message of up to {letterLimits.message}{' '}
+        characters too. The <a href="#personalise">preview</a> shows the wording
+        exactly as you have entered it. That address is only for the letter: the
+        delivery address comes later, at checkout.
       </p>,
     ],
     [
       'How does the wand work?',
-      <p key="answer">
-        {product?.specifications?.value ??
-          'It makes a fire-like effect when used the way its instructions describe. Read the instructions supplied with it before you use it for the first time.'}
-      </p>,
+      <div key="answer">
+        <p>
+          It throws real fire. You push a small twist of flash paper into the
+          tip, point the wand at open space and press the button on the grip.
+          The paper catches and flies out as a ball of fire that is gone in a
+          blink.
+        </p>
+        <p>
+          Flash paper often arrives slightly damp and has to dry before it will
+          light. The wand itself charges by USB.
+        </p>
+        {product?.specifications?.value && (
+          <p>{product.specifications.value}</p>
+        )}
+      </div>,
     ],
+    ...(flashPaper
+      ? ([
+          ['Does it come with flash paper?', <p key="answer">{flashPaper}</p>],
+        ] satisfies [string, ReactNode][])
+      : []),
     [
       'What is the recommended age?',
       <p key="answer">
         {product?.age?.value
           ? `Recommended age: ${product.age.value}. `
           : 'Check the age rating on the packaging. '}
-        The wand makes a fire-like effect, so it is not suitable for all ages,
-        and a responsible adult must supervise every time it is used.
+        The wand throws real fire, so it is not for young children, and a
+        responsible adult must be in charge every time it is used.
       </p>,
     ],
     [
@@ -149,10 +166,16 @@ export function Questions({product}: {product: GiftProduct | null}) {
       <div key="answer">
         {product?.safety?.value && <p>{product.safety.value}</p>}
         <p>
-          Treat it with the respect you would give a real flame. A responsible
-          adult must supervise. Keep it away from faces, hair, loose clothing,
-          curtains and anything that can burn, and never point it at a person or
-          an animal. The instructions supplied with the wand always come first.
+          It is a real flame, so treat it like one. A responsible adult must be
+          in charge. Hold it at arm&apos;s length and fire it only into open
+          space, never towards a person or an animal, and never look into the
+          tip. Keep it away from faces, hair, loose clothing, curtains and
+          anything else that can burn.
+        </p>
+        <p>
+          Load one small piece of paper at a time, and keep the rest closed away
+          from the wand and from any heat. The instructions supplied with the
+          wand always come first.
         </p>
       </div>,
     ],

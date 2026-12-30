@@ -1,6 +1,9 @@
+import {academy} from '~/data/academy';
+
 /**
  * The academy's original heraldry: a luna moth, drawn to a flame. The wax seal,
  * box foil and card backs all use this drawing, so replace them together.
+ * The crest sets it in the academy's one lit window, above the motto.
  */
 export function EmblemDefs() {
   return (
@@ -68,6 +71,84 @@ export function EmblemDefs() {
           <circle cx="10" cy="93" r="1.8" />
         </g>
       </symbol>
+      <symbol id="ac-crest" viewBox="0 0 240 220">
+        <g
+          fill="none"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path
+            strokeWidth="2.4"
+            d="M60 171V106C60 62 87 29 120 8C153 29 180 62 180 106V171"
+          />
+          <path
+            strokeWidth="1"
+            d="M67 172V107C67 67 91 37 120 18C149 37 173 67 173 107V172"
+          />
+          <path
+            strokeWidth="1"
+            d="M85 60C95 63 101 60 104 51M155 60C145 63 139 60 136 51M67 118C73 116 76 112 76 106M173 118C167 116 164 112 164 106"
+          />
+          <g id="ac-crest-candle">
+            <path
+              strokeWidth="1.8"
+              d="M30 168V112C30 108 46 108 46 112V170M38 109V102"
+            />
+            <path
+              strokeWidth="1"
+              d="M30 114C33 114 32 124 35 124S37 118 40 118 42 130 46 128"
+            />
+            <path
+              fill="currentColor"
+              stroke="none"
+              d="M38 74C40 83 47 87 47 95A9 9 0 0 1 29 95C29 90.500 31 88 33.500 84.500C34 87 35 88.500 36.500 89.500C36.700 84 36.400 79 38 74Z"
+            />
+            <path
+              strokeWidth="1.1"
+              d="M20 92L15 91M22 81L18 78M56 92L60 91M54 81L57 78.500M38 66V61"
+            />
+          </g>
+          <use href="#ac-crest-candle" transform="matrix(-1 0 0 1 240 0)" />
+          <path
+            strokeWidth="2"
+            d="M26 176C74 190 166 190 214 176V201C166 215 74 215 26 201Z"
+          />
+          <path
+            strokeWidth="1.8"
+            d="M26 180L6 172L14 185L4 197L26 201M214 180L234 172L226 185L236 197L214 201"
+          />
+        </g>
+        <use href="#ac-moth" x="69" y="52" width="102" height="102" />
+        <path
+          fill="currentColor"
+          d="M120 27c.8 5.600 3.400 8.200 9 9-5.600.8-8.200 3.400-9 9-.8-5.600-3.400-8.200-9-9 5.600-.8 8.200-3.400 9-9Z"
+        />
+        <path
+          id="ac-crest-line"
+          fill="none"
+          d="M30 195C76 208 164 208 210 195"
+        />
+        <text
+          fill="currentColor"
+          fontSize="15.5"
+          letterSpacing="2.2"
+          textAnchor="middle"
+          style={{fontFamily: 'var(--display)'}}
+        >
+          <textPath href="#ac-crest-line" startOffset="50%">
+            {academy.motto.toUpperCase()}
+          </textPath>
+        </text>
+      </symbol>
+    </svg>
+  );
+}
+
+export function Crest({className}: {className?: string}) {
+  return (
+    <svg className={className} viewBox="0 0 240 220" aria-hidden="true">
+      <use href="#ac-crest" />
     </svg>
   );
 }

@@ -5,7 +5,12 @@ import {giftPath} from '../data/academy.ts';
 import type {CheckoutContext} from './checkout.ts';
 import {submitGift, type GiftResult} from './gift.ts';
 
-const letter = {recipient: 'Rahul', sender: 'Amit', message: 'Happy birthday'};
+const letter = {
+  recipient: 'Rahul',
+  sender: 'Amit',
+  place: 'The Good End of the Sofa',
+  message: 'Happy birthday',
+};
 
 function fixture(
   options: {
@@ -99,7 +104,8 @@ void test('the letter is saved on the real cart line with the cart cookie', asyn
       quantity: 2,
       attributes: [
         {key: 'Letter to', value: 'Rahul'},
-        {key: 'Signed by', value: 'Amit'},
+        {key: 'Found at', value: 'The Good End of the Sofa'},
+        {key: 'From', value: 'Amit'},
         {key: 'Message', value: 'Happy birthday'},
       ],
     },

@@ -3,35 +3,36 @@ import {Art, type ArtName} from './Art';
 
 const pictures: Record<
   GiftItem['id'],
-  {art: ArtName; alt: string; sizes: string}
+  {art: ArtName; tall?: ArtName; alt: string}
 > = {
   wand: {
     art: 'wand-box-wide',
+    tall: 'wand-box-tall',
     alt: 'The wand lying in a velvet channel inside its open box.',
-    sizes: '(min-width: 800px) 60vw, 100vw',
   },
   letter: {
     art: 'letter-plate',
-    alt: 'An unfolded parchment letter addressed to Rahul and signed by Amit.',
-    sizes: '(min-width: 800px) 34vw, 100vw',
+    alt: 'An unfolded parchment letter addressed to Mr. Rahul Sharma at the good end of the sofa.',
   },
   envelope: {
     art: 'seal-detail',
     alt: 'A gold wax-style seal stamped with a moth, closing a violet envelope.',
-    sizes: '(min-width: 800px) 34vw, 100vw',
   },
   spells: {
     art: 'spell-cards',
     alt: 'A fan of dark blue spell cards with gold line drawings.',
-    sizes: '(min-width: 800px) 42vw, 100vw',
   },
   box: {
     art: 'box-wide',
+    tall: 'box-tall',
     alt: 'A midnight blue presentation box with a gold moth on the lid.',
-    sizes: '(min-width: 800px) 60vw, 100vw',
   },
 };
 
+/** On phones the row scrolls sideways, so the keyboard has to be able to reach it. */
+const reachable = 0;
+
+/** Two tight rows on wide screens, and one row to swipe through on a phone. */
 export function Contents() {
   return (
     <section className="ac-contents" id="inside" aria-labelledby="inside-title">
@@ -40,19 +41,24 @@ export function Contents() {
           Everything You Need For Your First Magical Adventure.
         </h2>
         <p className="ac-concept">
-          Concept images. The finished pieces may differ in detail.
+          Concept images. The real wand looks different, and other details may
+          change.
         </p>
       </header>
-      <ul>
+      <ul tabIndex={reachable} aria-labelledby="inside-title">
         {contents.map((item) => {
-          const {art, alt, sizes} = pictures[item.id];
+          const {art, tall, alt} = pictures[item.id];
           return (
             <li key={item.id} data-item={item.id}>
-              <Art name={art} alt={alt} sizes={sizes} className="ac-plate" />
-              <div>
-                <h3>{item.name}</h3>
-                <p>{item.line}</p>
-              </div>
+              <Art
+                name={art}
+                tall={tall}
+                alt={alt}
+                sizes="(min-width: 800px) 42vw, 75vw"
+                className="ac-plate"
+              />
+              <h3>{item.name}</h3>
+              <p>{item.line}</p>
             </li>
           );
         })}

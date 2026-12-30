@@ -76,15 +76,18 @@ export function Hero({
         </div>
         <div className="ac-hero-actions">
           <p>
-            An extraordinary letter. A little magic. A gift they&apos;ll never
-            forget.
+            An extraordinary letter.{' '}
+            <strong>A wand that throws real fire.</strong> A gift they&apos;ll
+            never forget.
           </p>
-          <a className="ac-button" href="#letter" onClick={onEnter}>
-            Discover Your Magic
-          </a>
-          <a className="ac-link" href="#wand">
-            Explore The Gift
-          </a>
+          <div>
+            <a className="ac-button" href="#letter" onClick={onEnter}>
+              Discover Your Magic
+            </a>
+            <a className="ac-button ac-button-quiet" href="#fire">
+              See It Throw Fire
+            </a>
+          </div>
         </div>
       </div>
     </section>

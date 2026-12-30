@@ -12,11 +12,41 @@ export const clearedForIndexing = false;
 
 export const academy = {
   name: 'The Academy of Extraordinary Arts',
-  nameLines: ['The Academy of', 'Extraordinary Arts'],
-  office: 'Office of Admissions',
   motto: 'Lucem sequere',
   mottoMeaning: 'Follow the light',
+  registrar: {
+    name: 'Professor Linnet Ashgrove',
+    signature: 'Linnet Ashgrove',
+    role: 'Keeper of Admissions',
+  },
+  head: 'Ambrose Tallow, Chancellor and Keeper of the Lamp',
 };
+
+/** The letter's printed wording. Names and addresses are filled in by hand. */
+export const letterText = {
+  welcome:
+    'We are delighted to inform you that a place has been kept for you at the Academy of Extraordinary Arts.',
+  enclosed:
+    'Your wand is enclosed. It throws real fire, so kindly read the instructions before feeling brave.',
+  nominated: 'Your name was put forward by',
+  stranger: 'someone close to you',
+  withoutMessage: 'who says they knew all along.',
+  withMessage: 'who asked us to add:',
+  close: 'Yours by candlelight,',
+};
+
+/** Offered to anyone who cannot think where the letter should find someone. */
+export const places = [
+  'The Room at the End of the Hall',
+  'The Good End of the Sofa',
+  'The Top Bunk, Left-Hand Side',
+  'The Desk by the Window',
+  'The Kitchen, After Midnight',
+  'The Chair Nobody Else May Use',
+];
+
+/** The academy's own spell for the wand, in real Latin. */
+export const fireSpell = {words: 'Ignem mitto', meaning: 'I send fire'};
 
 export const gift = {
   /** Publish a Shopify product with this handle and the page starts selling it. */
@@ -31,6 +61,8 @@ export type GiftItem = {
   id: 'wand' | 'letter' | 'envelope' | 'spells' | 'box';
   name: string;
   line: string;
+  /** A few words shown beside the name where the gift is bought. */
+  note?: string;
 };
 
 /** Remove an item here if it does not ship in the final bundle. */
@@ -38,12 +70,13 @@ export const contents: GiftItem[] = [
   {
     id: 'wand',
     name: 'The Magical Wand',
-    line: 'The heart of the gift. It makes a fire-like effect, so an adult always needs to be there.',
+    line: 'Press the trigger and it throws a ball of real fire. An adult always needs to be in charge.',
+    note: 'Throws real fire',
   },
   {
     id: 'letter',
     name: 'The Personalised Acceptance Letter',
-    line: 'Their name at the top, yours at the bottom, and whatever you want to say in between.',
+    line: 'Addressed to them by name, in the exact spot you choose, with a few words from you.',
   },
   {
     id: 'envelope',
@@ -53,7 +86,7 @@ export const contents: GiftItem[] = [
   {
     id: 'spells',
     name: 'The Spell Collection',
-    line: 'Illustrated cards of original spells to learn, perform and argue over.',
+    line: 'Original spells in real Latin, to learn and say aloud. “Ignem mitto” goes with the fire.',
   },
   {
     id: 'box',
@@ -61,6 +94,28 @@ export const contents: GiftItem[] = [
     line: 'One presentation box holds all of it. You will not need wrapping paper.',
   },
 ];
+
+/** How the wand is fired. Check this against the instructions supplied with it. */
+export const firing = [
+  {
+    title: 'Load it',
+    text: 'Twist a small piece of flash paper and push it into the open tip.',
+  },
+  {
+    title: 'Aim it',
+    text: 'Arm out, pointed at open space. Nobody in front of it, and nothing nearby that burns.',
+  },
+  {
+    title: 'Press the trigger',
+    text: 'It is a small button on the grip. The paper catches and flies out as a ball of fire, gone in a blink.',
+  },
+];
+
+/**
+ * Say whether flash paper comes in the box, how many shots it gives and where to
+ * buy more. The question appears on the page once this is filled in.
+ */
+export const flashPaper = '';
 
 /**
  * Mirrors the shipping and refund policies published in Shopify. Shown only when
@@ -87,7 +142,7 @@ export const reviews: {quote: string; name: string; detail?: string}[] = [];
 export const seo = {
   title: 'Magical Gift Experience | Personalised Wand Gift Box – NexGen Toys',
   description:
-    'Give someone an unforgettable magical surprise with a personalised acceptance letter, magical wand and beautifully presented gift box.',
+    'Give someone a wand that throws real fire, with an acceptance letter written to them by name, in a gift box they will never forget opening.',
   socialTitle: 'Some Invitations Change Everything.',
   imageAlt:
     'A dark academy on an island at midnight, one window lit gold and reflected across a still lake.',

@@ -1,16 +1,32 @@
-export type LetterDraft = {recipient: string; sender: string; message: string};
+export type LetterDraft = {
+  recipient: string;
+  sender: string;
+  /** The exact spot the letter finds them, such as a room or a favourite chair. */
+  place: string;
+  street: string;
+  town: string;
+  message: string;
+};
 export type LetterField = keyof LetterDraft;
 export type LetterErrors = Partial<Record<LetterField, string>>;
 
 export const emptyLetter: LetterDraft = {
   recipient: '',
   sender: '',
+  place: '',
+  street: '',
+  town: '',
   message: '',
 };
+
+export const letterFields = Object.keys(emptyLetter) as LetterField[];
 
 export const letterLimits: Record<LetterField, number> = {
   recipient: 40,
   sender: 40,
+  place: 44,
+  street: 44,
+  town: 32,
   message: 200,
 };
 
@@ -21,10 +37,15 @@ const maxMessageLines = 6;
  * letter's typefaces can draw are accepted: Latin letters, digits, punctuation.
  */
 const printable =
-  /^[\p{Script=Latin}\p{Mark}\d\s.,;:!?'"\u2018\u2019\u201c\u201d()&/+\-\u2013\u2014\u2026]*$/u;
+  /^[\p{Script=Latin}\p{Mark}\d\s.,;:!?'"\u2018\u2019\u201c\u201d()&/+#\-\u2013\u2014\u2026]*$/u;
 
+/** The letter adds its own comma after each line of the address. */
 const oneLine = (value: string) =>
-  value.normalize('NFC').replace(/\s+/g, ' ').trim();
+  value
+    .normalize('NFC')
+    .replace(/\s+/g, ' ')
+    .replace(/[\s,]+$/, '')
+    .trim();
 
 const manyLines = (value: string) =>
   value
@@ -39,6 +60,9 @@ export function normaliseLetter(draft: LetterDraft): LetterDraft {
   return {
     recipient: oneLine(draft.recipient),
     sender: oneLine(draft.sender),
+    place: oneLine(draft.place),
+    street: oneLine(draft.street),
+    town: oneLine(draft.town),
     message: manyLines(draft.message),
   };
 }
@@ -62,6 +86,14 @@ export function validateLetter(letter: LetterDraft): LetterErrors {
       errors[field] = 'A name needs at least one letter.';
   }
 
+  for (const field of ['place', 'street', 'town'] as const) {
+    if (letter[field].length > letterLimits[field])
+      errors[field] = `Keep this to ${letterLimits[field]} characters.`;
+    else if (!printable.test(letter[field]))
+      errors[field] =
+        'We can only print English letters, numbers and punctuation.';
+  }
+
   if (letter.message.length > letterLimits.message)
     errors.message = `Keep your message to ${letterLimits.message} characters.`;
   else if (letter.message.split('\n').length > maxMessageLines)
@@ -74,15 +106,59 @@ export function validateLetter(letter: LetterDraft): LetterErrors {
 }
 
 export function readLetter(form: FormData): LetterDraft {
-  const text = (field: LetterField) => {
+  const letter = {...emptyLetter};
+  for (const field of letterFields) {
     const value = form.get(field);
-    return typeof value === 'string' ? value : '';
-  };
-  return normaliseLetter({
-    recipient: text('recipient'),
-    sender: text('sender'),
-    message: text('message'),
-  });
+    if (typeof value === 'string') letter[field] = value;
+  }
+  return normaliseLetter(letter);
+}
+
+/**
+ * Who the letter is addressed to, line by line. Until somebody has written it, it
+ * finds whoever is reading, where they are, at the moment they opened it.
+ */
+export function addressLines(draft: LetterDraft, openedAt?: string) {
+  const {recipient, place, street, town} = normaliseLetter(draft);
+  const lines: [LetterField, string][] =
+    recipient || place || street || town
+      ? [
+          ['recipient', recipient || 'You'],
+          ['place', place],
+          ['street', street],
+          ['town', town],
+        ]
+      : [
+          ['recipient', 'You'],
+          ['place', 'Exactly Where You Are Now'],
+          ['street', openedAt ? `At ${openedAt}` : ''],
+        ];
+  return lines.filter(([, text]) => text);
+}
+
+const numbers =
+  'Twelve One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen Twenty'.split(
+    ' ',
+  );
+
+/** The time as the academy would write it, such as "Twelve Minutes to Ten". */
+export function timeInWords(date: Date): string {
+  const minutes = date.getMinutes();
+  const hour = numbers[date.getHours() % 12];
+  if (minutes === 0) return `${hour} O\u2019Clock`;
+
+  const past = minutes <= 30;
+  const count = past ? minutes : 60 - minutes;
+  const spelled = count > 20 ? `Twenty-${numbers[count - 20]}` : numbers[count];
+  const amount =
+    count === 30
+      ? 'Half'
+      : count === 15
+        ? 'a Quarter'
+        : `${spelled} ${count === 1 ? 'Minute' : 'Minutes'}`;
+  return past
+    ? `${amount} Past ${hour}`
+    : `${amount} to ${numbers[(date.getHours() + 1) % 12]}`;
 }
 
 export function readQuantity(form: FormData, max: number): number {
@@ -93,9 +169,15 @@ export function readQuantity(form: FormData, max: number): number {
 
 /** Line attributes appear in the bag, at Shopify checkout and on the order. */
 export function letterAttributes(letter: LetterDraft) {
-  return [
-    {key: 'Letter to', value: letter.recipient},
-    {key: 'Signed by', value: letter.sender},
-    ...(letter.message ? [{key: 'Message', value: letter.message}] : []),
+  const labels: [string, LetterField][] = [
+    ['Letter to', 'recipient'],
+    ['Found at', 'place'],
+    ['Street', 'street'],
+    ['Town', 'town'],
+    ['From', 'sender'],
+    ['Message', 'message'],
   ];
+  return labels
+    .filter(([, field]) => letter[field])
+    .map(([key, field]) => ({key, value: letter[field]}));
 }

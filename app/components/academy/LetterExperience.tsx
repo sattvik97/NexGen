@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState, type CSSProperties} from 'react';
 import {ArrowDown} from 'lucide-react';
-import type {LetterDraft} from '~/lib/personalisation';
+import {timeInWords, type LetterDraft} from '~/lib/personalisation';
 import sealImage from '~/assets/academy/seal.webp';
 import {Dust, type DustHandle} from './Light';
 import {LetterSheet} from './Letter';
@@ -20,6 +20,7 @@ export function LetterExperience({
   onOpened: () => void;
 }) {
   const [phase, setPhase] = useState<Phase>('closed');
+  const [openedAt, setOpenedAt] = useState<string>();
   const section = useRef<HTMLElement>(null);
   const envelope = useRef<HTMLButtonElement>(null);
   const letter = useRef<HTMLDivElement>(null);
@@ -61,6 +62,7 @@ export function LetterExperience({
   }, [phase, moving, animate]);
 
   const open = () => {
+    setOpenedAt(timeInWords(new Date()));
     setPhase('opening');
     onOpened();
   };
@@ -95,18 +97,18 @@ export function LetterExperience({
           <div className="ac-folds" aria-hidden="true">
             <div className="ac-fold" data-fold="middle">
               <div className="ac-fold-front">
-                <LetterSheet draft={draft} />
+                <LetterSheet draft={draft} openedAt={openedAt} />
               </div>
             </div>
             <div className="ac-fold" data-fold="bottom">
               <div className="ac-fold-front">
-                <LetterSheet draft={draft} />
+                <LetterSheet draft={draft} openedAt={openedAt} />
               </div>
               <div className="ac-fold-back" />
             </div>
             <div className="ac-fold" data-fold="top">
               <div className="ac-fold-front">
-                <LetterSheet draft={draft} />
+                <LetterSheet draft={draft} openedAt={openedAt} />
               </div>
               <div className="ac-fold-back" />
             </div>
@@ -232,7 +234,7 @@ export function LetterExperience({
           aria-label="Your acceptance letter"
           tabIndex={-1}
         >
-          <LetterSheet draft={draft} />
+          <LetterSheet draft={draft} openedAt={openedAt} />
         </div>
 
         {animate && <Dust ref={sparks} className="ac-sparks" />}
@@ -241,9 +243,7 @@ export function LetterExperience({
       <div className="ac-post-notes" data-phase={phase}>
         <p className="ac-post-hint">Press the seal to open it.</p>
         <div className="ac-post-after">
-          <p>
-            Theirs will carry their own name, your words and your signature.
-          </p>
+          <p>Theirs will find them by name, in the exact spot you choose.</p>
           <div>
             <a className="ac-link" href="#personalise">
               Write their letter <ArrowDown size={17} aria-hidden="true" />

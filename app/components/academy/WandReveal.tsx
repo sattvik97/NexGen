@@ -3,13 +3,7 @@ import {ProductPhoto} from '~/components/ShopExperience';
 import type {GiftProduct} from '~/lib/gift';
 import {Art} from './Art';
 
-export function WandReveal({
-  product,
-  onFilmPlayed,
-}: {
-  product: GiftProduct | null;
-  onFilmPlayed: () => void;
-}) {
+export function WandReveal({product}: {product: GiftProduct | null}) {
   const stage = useRef<HTMLDivElement>(null);
   const photographs = product?.images.nodes.slice(0, 3) ?? [];
 
@@ -41,7 +35,7 @@ export function WandReveal({
           <Art
             name="wand"
             className="ac-wand-dark"
-            alt="Concept design of the wand: a dark wooden shaft with a spiral carved grip and brass collars."
+            alt="An illustrated wand in dark walnut, with a spiral carved grip, two brass collars and a slim tapered tip."
             sizes="(max-aspect-ratio: 4/5) 130vw, 90vw"
           />
           <Art
@@ -54,10 +48,10 @@ export function WandReveal({
       </div>
       <div className="ac-wand-copy">
         <p className="ac-lead">
-          More than a wand. A moment of wonder waiting to happen.
+          More than a wand. Press the trigger and it throws real fire.
         </p>
         <p className="ac-concept">
-          Concept image. The finished wand may look different.
+          Illustration. The real wand looks different.
         </p>
       </div>
 
@@ -73,61 +67,6 @@ export function WandReveal({
           ))}
         </div>
       )}
-
-      <Film product={product} onPlayed={onFilmPlayed} />
     </section>
-  );
-}
-
-/** Plays the merchant's real footage. Until it exists, says so plainly. */
-function Film({
-  product,
-  onPlayed,
-}: {
-  product: GiftProduct | null;
-  onPlayed: () => void;
-}) {
-  const film = product?.media.nodes.find(
-    (media) => media.__typename === 'Video',
-  );
-
-  if (film?.__typename === 'Video')
-    return (
-      <figure className="ac-film">
-        <video
-          controls
-          muted
-          playsInline
-          preload="none"
-          poster={film.previewImage?.url}
-          aria-label={film.alt || 'The real wand being used'}
-          onPlay={onPlayed}
-        >
-          {film.sources.map((source) => (
-            <source key={source.url} src={source.url} type={source.mimeType} />
-          ))}
-        </video>
-        <figcaption>
-          <h3>See it for real.</h3>
-          <p>This is the actual wand, filmed as it is, with nothing added.</p>
-        </figcaption>
-      </figure>
-    );
-
-  return (
-    <figure className="ac-film ac-film-pending">
-      <Art
-        name="wand-detail"
-        alt="Concept close-up of the wand's spiral grip and brass collar, resting on violet velvet."
-        sizes="100vw"
-      />
-      <figcaption>
-        <h3>See it for real.</h3>
-        <p>
-          The film of the actual wand is still to come. We&apos;ll show the
-          effect exactly as it is, with nothing added.
-        </p>
-      </figcaption>
-    </figure>
   );
 }

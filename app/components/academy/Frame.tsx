@@ -54,8 +54,9 @@ export function BuyBar({
   const price =
     product?.selectedOrFirstAvailableVariant?.price ?? gift.plannedPrice;
   return (
-    <div
+    <aside
       className="ac-buybar"
+      aria-label="Buy this gift"
       data-hidden={hidden || undefined}
       {...(hidden ? {inert: ''} : {})}
     >
@@ -66,7 +67,7 @@ export function BuyBar({
       <a className="ac-button" href="#personalise">
         Send this gift
       </a>
-    </div>
+    </aside>
   );
 }
 
