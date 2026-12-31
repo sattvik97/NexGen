@@ -2,7 +2,14 @@ import type {ReactNode} from 'react';
 import {Link} from 'react-router';
 import {Plus} from 'lucide-react';
 import {useShop} from '~/components/ShopExperience';
-import {contents, flashPaper, reviews, service, support} from '~/data/academy';
+import {
+  contents,
+  flashPaper,
+  isPacked,
+  reviews,
+  service,
+  support,
+} from '~/data/academy';
 import type {GiftProduct} from '~/lib/gift';
 import {letterLimits} from '~/lib/personalisation';
 
@@ -74,7 +81,7 @@ export function Questions({product}: {product: GiftProduct | null}) {
       'What comes inside the box?',
       <p key="answer">
         {product?.included?.value ??
-          `${contents.map((item) => item.name).join(', ')}. The wand comes with its USB charging cable.`}
+          `${contents.map((item) => item.name).join(', ')}. The wand comes with flash paper and its USB charging cable.`}
       </p>,
     ],
     [
@@ -84,8 +91,8 @@ export function Questions({product}: {product: GiftProduct | null}) {
         name forward. You can add a message of up to {letterLimits.message}{' '}
         characters too. The <a href="#personalise">preview</a> shows the wording
         exactly as you have entered it. That address is only for the letter: the
-        delivery address comes later, at checkout. Both names go on the
-        certificate too.
+        delivery address comes later, at checkout.
+        {isPacked('certificate') && ' Both names go on the certificate too.'}
       </p>,
     ],
     [

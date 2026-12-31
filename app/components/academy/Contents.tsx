@@ -51,8 +51,7 @@ export function Contents() {
             Everything You Need For Your First Magical Adventure.
           </h2>
           <p className="ac-concept">
-            Concept images. The real wand looks different, and other details may
-            change.
+            Illustrations. The real wand and box look different.
           </p>
         </header>
         <ul tabIndex={reachable} aria-labelledby="inside-title">

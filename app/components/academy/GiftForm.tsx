@@ -12,6 +12,7 @@ import {
   contents,
   gift,
   giftPath,
+  isPacked,
   places,
   service,
   support,
@@ -96,6 +97,8 @@ export function GiftForm({
   const [intent, setIntent] = useState<'checkout' | 'bag'>();
 
   const variant = product?.selectedOrFirstAvailableVariant;
+  // The first photo is the plain one the rest of the store uses.
+  const photograph = product?.images.nodes[1] ?? product?.images.nodes[0];
   const price = variant?.price ?? gift.plannedPrice;
   const compareAt =
     variant?.compareAtPrice &&
@@ -240,9 +243,9 @@ export function GiftForm({
         aria-labelledby="gift-title"
       >
         <div className="ac-purchase-photo">
-          {product?.images.nodes[0] ? (
+          {product && photograph ? (
             <ProductPhoto
-              image={product.images.nodes[0]}
+              image={photograph}
               title={product.title}
               sizes="(min-width: 900px) 50vw, 100vw"
             />
@@ -489,19 +492,21 @@ function LetterPreview({
 
   return (
     <div className="ac-preview" data-whole={whole || undefined}>
-      <div className="ac-preview-tabs" role="group" aria-label="Preview">
-        {(['letter', 'certificate'] as const).map((name) => (
-          <button
-            key={name}
-            type="button"
-            className="ac-link"
-            aria-pressed={shown === name}
-            onClick={() => setShown(name)}
-          >
-            Their {name}
-          </button>
-        ))}
-      </div>
+      {isPacked('certificate') && (
+        <div className="ac-preview-tabs" role="group" aria-label="Preview">
+          {(['letter', 'certificate'] as const).map((name) => (
+            <button
+              key={name}
+              type="button"
+              className="ac-link"
+              aria-pressed={shown === name}
+              onClick={() => setShown(name)}
+            >
+              Their {name}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="ac-preview-pane" ref={pane} data-active={active}>
         <Sheet draft={draft} />
       </div>

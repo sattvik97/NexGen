@@ -1,7 +1,7 @@
 import {strict as assert} from 'node:assert';
 import {existsSync} from 'node:fs';
 import {test} from 'node:test';
-import {contents, giftPath, spells} from '../data/academy.ts';
+import {cardsPacked, contents, giftPath, spells} from '../data/academy.ts';
 import type {CheckoutContext} from './checkout.ts';
 import {submitGift, type GiftResult} from './gift.ts';
 import {registerNumber} from './personalisation.ts';
@@ -158,9 +158,11 @@ void test('the configured gift URL has a matching route file', () => {
   assert.ok(existsSync(`app/routes${giftPath}.tsx`));
 });
 
-void test('the box promises exactly the spell cards the page shows', () => {
-  const line = contents.find((item) => item.id === 'spells')?.line;
-  assert.match(line ?? '', /^Twelve /);
+void test('the page says how many spell cards are really in the box', () => {
+  const item = contents.find(({id}) => id === 'spells');
+  assert.ok(cardsPacked <= spells.length);
+  assert.match(item?.line ?? '', new RegExp(`holds ${cardsPacked} of the 12 `));
+  assert.match(item?.note ?? '', new RegExp(`^${cardsPacked} of 12,`));
   assert.equal(new Set(spells.map((spell) => spell.words)).size, 12);
   assert.equal(new Set(spells.map((spell) => spell.id)).size, spells.length);
 });

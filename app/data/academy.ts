@@ -2,10 +2,10 @@
  * Everything that names the academy or describes the gift lives in this file, so
  * the world can be rebranded without touching layout.
  *
- * To change the public URL, rename app/routes/hogwarts.tsx and update `giftPath`.
+ * To change the public URL, rename app/routes/lanternmere.tsx and update `giftPath`.
  * A test checks that the two agree.
  */
-export const giftPath = '/hogwarts';
+export const giftPath = '/lanternmere';
 
 /** Keep false until the URL and academy name are cleared for public use. */
 export const clearedForIndexing = false;
@@ -159,6 +159,9 @@ export const spells: Spell[] = [
   },
 ];
 
+/** How many of the cards go in each box. Whoever packs it picks them at random. */
+export const cardsPacked = 4;
+
 /** The spell that goes with the wand. */
 export const fireSpell = spells.find((spell) => spell.id === 'fire')!;
 
@@ -177,42 +180,56 @@ export type GiftItem = {
   line: string;
   /** A few words shown beside the name where the gift is bought. */
   note?: string;
+  /** False keeps it off the page completely until it ships in every box. */
+  packed: boolean;
 };
 
-/** Remove an item here if it does not ship in the final bundle. */
-export const contents: GiftItem[] = [
+const items: GiftItem[] = [
   {
     id: 'wand',
     name: 'The Magical Wand',
-    line: 'Press the trigger and it throws a ball of real fire. An adult always needs to be in charge.',
-    note: 'Throws real fire',
+    line: 'Press the trigger and it throws a ball of real fire. Flash paper and a USB charging cable are included. An adult always needs to be in charge.',
+    note: 'With flash paper and USB cable',
+    packed: true,
   },
   {
     id: 'letter',
     name: 'The Personalised Acceptance Letter',
     line: 'Addressed to them by name, in the exact spot you choose, with a few words from you.',
+    packed: true,
   },
   {
     id: 'envelope',
     name: 'The Sealed Academy Envelope',
     line: 'Closed with a wax-style seal, for that one good moment before it opens.',
+    packed: true,
   },
   {
     id: 'certificate',
     name: 'The Certificate of Admission',
     line: 'A second sheet to frame, with their name, their number in the Register and the academy seal.',
+    packed: false,
   },
   {
     id: 'spells',
-    name: 'The Spell Collection',
-    line: 'Twelve original spells in real Latin, each with something to do as you say it.',
+    name: 'The Spell Cards',
+    line: `Original spells in real Latin, each with something to do as you say it. Your box holds ${cardsPacked} of the ${spells.length} cards, picked at random.`,
+    note: `${cardsPacked} of ${spells.length}, picked at random`,
+    packed: true,
   },
   {
     id: 'box',
     name: 'The Magical Gift Box',
-    line: 'One presentation box holds all of it. You will not need wrapping paper.',
+    line: 'One presentation box holds all of it, in black or navy. You will not need wrapping paper.',
+    packed: true,
   },
 ];
+
+/** What the page shows and promises. Everything here has to be in every box. */
+export const contents = items.filter(({packed}) => packed);
+
+export const isPacked = (id: GiftItem['id']) =>
+  contents.some((item) => item.id === id);
 
 /** How the wand is fired. Check this against the instructions supplied with it. */
 export const firing = [
@@ -234,7 +251,8 @@ export const firing = [
  * Say whether flash paper comes in the box, how many shots it gives and where to
  * buy more. The question appears on the page once this is filled in.
  */
-export const flashPaper = '';
+export const flashPaper =
+  'Yes. There is some in the box, so the wand can be fired once the paper is dry.';
 
 /**
  * Mirrors the shipping and refund policies published in Shopify. Shown only when

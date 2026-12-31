@@ -172,21 +172,29 @@ Vite serves a stale React module graph. The clean preview used port 3002.
 
 ### Magical Gift Page
 
-`/hogwarts` is a standalone landing page for a personalised wand gift. It has its own
+`/lanternmere` is a standalone landing page for a personalised wand gift. It has its own
 header, footer and stylesheet, so the rest of the store is unaffected. Names, copy, box
-contents and the planned price live in `app/data/academy.ts`.
+contents and the planned price live in `app/data/academy.ts`. The page's first address,
+`/hogwarts`, redirects there.
 
-**To start selling it,** publish a Shopify product to the Hydrogen channel with the
-handle `magical-gift-experience`. The page then switches from "not on sale yet" to the
-live price, stock, photos, quantity and purchase buttons. No code change is needed.
+**It sells the Shopify product** with the handle `magical-gift-experience`. Price, stock
+and photos come from Shopify. Set the product to draft, or take it off the **Nexgen
+Hydrogen** channel, and the page goes back to "not on sale yet". No code change is needed.
 
+- Publish it to that channel only. Every other channel would sell it without its letter.
 - Shopify's price always wins. The INR 2,499 in the config is only shown, labelled as a
   planned price, while no product is published.
 - The metafields below fill in the box contents, age and safety answers, and add to the
   answer about how the wand works.
+- Only items marked `packed` in `app/data/academy.ts` are shown or promised. The
+  certificate is finished but switched off. Set it to `true` once one goes in every box.
+  `cardsPacked` is how many of the 12 spell cards each box holds.
 - Lanternmere Academy, its staff, crest, letter, certificate and Latin spells are original.
   The wand in the illustrations is an original design too, and the page says the real one
-  looks different. Photos on the product appear under the illustrated wand.
+  looks different.
+- The order of the product's photos matters. The first is used in the store, the bag and at
+  checkout, so keep its background white. The second appears beside the price. Up to three
+  more appear under the illustrated wand.
 - The fire scene is an illustration and is labelled as one. The first video in the
   product's media appears below it, under "See it for real". Its caption says nothing has
   been added, so upload unedited footage of the wand being sold, not another brand's.
@@ -197,30 +205,27 @@ live price, stock, photos, quantity and purchase buttons. No code change is need
   emoji are declined for now.
 - `Register no.` is added to the same cart line. It is worked out from the name, so one
   name always gets one number, and two people can share a number. It is decoration, not an
-  order reference. Print it on the letter and the certificate.
+  order reference. Print it on the letter.
 - All of these show in the bag, at checkout and on the order, which is where whoever
-  prints the letter and certificate reads them.
+  prints the letter reads them.
 - The gift cannot be bought without its letter: its product page, quick add and
   `/cart/add` all lead back to this page.
 
-Before promoting it or taking orders:
+Before promoting it:
 
-1. Clear the URL and academy name for public use. The page uses an original academy,
-   emblem and artwork, and stays `noindex` until `clearedForIndexing` is set to `true`.
-   To change the URL, rename `app/routes/hogwarts.tsx` and update `giftPath`; a test
-   checks that they match. To change the name, edit `academy` in `app/data/academy.ts` and
+1. Clear the academy name for public use. The page uses an original academy, emblem and
+   artwork, and stays `noindex` until `clearedForIndexing` is set to `true`. To change the
+   URL, rename `app/routes/lanternmere.tsx` and update `giftPath`; a test checks that they
+   match. To change the name, edit `academy` in `app/data/academy.ts` and
    replace the letter and certificate pictures, which have the name printed on them.
-2. Confirm the box contents, price, age rating and safety instructions against the real
-   product, and that personalised orders can still meet the published dispatch time. The
-   three firing steps are in `firing` in `app/data/academy.ts`; check them against the
-   instructions supplied with the wand. The page promises a personalised letter, a
-   personalised certificate and 12 spell cards, so either print and pack all of them or
-   take them out of `contents`.
-3. Fill in `flashPaper` in the same file: whether it is included, how many shots it gives
-   and where to buy more. The question appears on the page once it is set. Check that your
-   courier will carry it. Many refuse flash paper and other flammable items.
-4. Replace the concept images in `app/assets/academy` with product photography. The page
-   labels them as concepts wherever they appear.
+2. Check that personalised orders can still meet the published dispatch time, and compare
+   the three steps in `firing` in `app/data/academy.ts` with the instructions supplied with
+   the wand.
+3. Ask Razorpay whether it accepts a wand that throws fire, and the courier whether it
+   will carry flash paper. India Post bans flammable items. Add how many shots each box
+   gives to `flashPaper` in the same file.
+4. Add sharper photos of the wand to the product, and replace the illustrations in
+   `app/assets/academy` with product photography. The page labels them as illustrations.
 5. Add the Instagram URL in `app/data/academy.ts`. The footer link appears once it is set.
 
 Fonts are self-hosted under the SIL Open Font License (`app/assets/academy/fonts`).

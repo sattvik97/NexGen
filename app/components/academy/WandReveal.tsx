@@ -5,7 +5,8 @@ import {Art} from './Art';
 
 export function WandReveal({product}: {product: GiftProduct | null}) {
   const stage = useRef<HTMLDivElement>(null);
-  const photographs = product?.images.nodes.slice(0, 3) ?? [];
+  // The first two photos are used in the store and beside the price.
+  const photographs = product?.images.nodes.slice(2, 5) ?? [];
 
   const follow = (event: PointerEvent<HTMLElement>) => {
     if (event.pointerType !== 'mouse' || !stage.current) return;
@@ -51,7 +52,10 @@ export function WandReveal({product}: {product: GiftProduct | null}) {
           More than a wand. Press the trigger and it throws real fire.
         </p>
         <p className="ac-concept">
-          Illustration. The real wand looks different.
+          Illustration. The real wand looks different.{' '}
+          {product && product.images.nodes.length > 0 && (
+            <a href="#gift">See the real one</a>
+          )}
         </p>
       </div>
 

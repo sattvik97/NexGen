@@ -2185,6 +2185,8 @@ html:has(.academy) {
  */
 .ac-contents {
   --wide: min(100vw - 2 * var(--gutter), 94rem);
+  /* Three pictures to a row, with the heading. */
+  --share: 0.245;
   display: flex;
   flex-wrap: wrap;
   gap: clamp(2.25rem, 3.6vw, 3.75rem) clamp(1.25rem, 2.2vw, 2.5rem);
@@ -2192,11 +2194,15 @@ html:has(.academy) {
   margin-inline: auto;
   padding: var(--chapter) var(--gutter);
 }
+/* One more picture has to share the first row when the certificate is packed. */
+.ac-contents:has([data-item='certificate']) {
+  --share: 0.205;
+}
 .ac-contents ul {
   display: contents;
 }
 .ac-contents :is(header, li) {
-  flex: var(--r) 1 calc(var(--r) * 0.205 * var(--wide));
+  flex: var(--r) 1 calc(var(--r) * var(--share) * var(--wide));
   min-width: 0;
 }
 .ac-contents header {
@@ -2839,6 +2845,23 @@ html:has(.ac-spells:popover-open) {
   height: 100%;
   object-fit: cover;
 }
+/*
+ * A photo of the product itself is never cropped on a wide screen, or darkened. Where
+ * its backdrop is as dark as the page, the page shows through instead.
+ */
+.ac-purchase-photo:has(> img) {
+  mix-blend-mode: lighten;
+}
+.ac-purchase-photo > img {
+  object-fit: contain;
+  mask:
+    linear-gradient(90deg, transparent, #000 6% 94%, transparent),
+    linear-gradient(transparent, #000 6% 94%, transparent);
+  mask-composite: intersect;
+}
+.academy .ac-purchase-photo:has(> img)::after {
+  content: none;
+}
 .ac-purchase-photo .ac-concept {
   position: absolute;
   z-index: 1;
@@ -2855,6 +2878,10 @@ html:has(.ac-spells:popover-open) {
     width: 100%;
     height: 100%;
     object-position: 50% 17%;
+  }
+  .ac-purchase-photo > img {
+    object-fit: cover;
+    object-position: 50% 48%;
   }
   .ac-purchase-photo::after {
     content: '';

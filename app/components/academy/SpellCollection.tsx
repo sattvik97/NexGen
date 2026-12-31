@@ -1,4 +1,4 @@
-import {spells, type Spell} from '~/data/academy';
+import {cardsPacked, spells, type Spell} from '~/data/academy';
 import {Moth} from './Emblem';
 
 /** Bold strokes draw the subject, fine ones the light and air around it. */
@@ -114,7 +114,10 @@ export function SpellPanel() {
         Close
       </button>
       <h2 id="spells-title">Say Them Like You Mean It.</h2>
-      <p>Every spell is real Latin. Press a card to see what to do.</p>
+      <p>
+        Your box holds {cardsPacked} of these {spells.length} cards, picked at
+        random. Press one to see what to do.
+      </p>
       <ul>
         {spells.map((spell) => (
           <li key={spell.id}>
