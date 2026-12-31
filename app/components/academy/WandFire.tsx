@@ -157,7 +157,10 @@ export function WandFire({
             This is real fire. It is not for young children, and an adult must
             be in charge every time.
           </p>
-          <p>It charges by USB, and the cable is in the box.</p>
+          <p>
+            It charges by USB, and the cable is in the box. Flash paper is not
+            included.
+          </p>
         </div>
       </div>
 

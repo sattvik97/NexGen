@@ -189,6 +189,9 @@ Hydrogen** channel, and the page goes back to "not on sale yet". No code change 
 - Only items marked `packed` in `app/data/academy.ts` are shown or promised. The
   certificate is finished but switched off. Set it to `true` once one goes in every box.
   `cardsPacked` is how many of the 12 spell cards each box holds.
+- Flash paper is not in the box, and the page says so wherever it says what is. It is made
+  of nitrocellulose, which PESO lists as an explosive, so do not pack or sell it without
+  PESO's approval. If the wand arrives from the supplier with some, take it out first.
 - Lanternmere Academy, its staff, crest, letter, certificate and Latin spells are original.
   The wand in the illustrations is an original design too, and the page says the real one
   looks different.
@@ -221,9 +224,7 @@ Before promoting it:
 2. Check that personalised orders can still meet the published dispatch time, and compare
    the three steps in `firing` in `app/data/academy.ts` with the instructions supplied with
    the wand.
-3. Ask Razorpay whether it accepts a wand that throws fire, and the courier whether it
-   will carry flash paper. India Post bans flammable items. Add how many shots each box
-   gives to `flashPaper` in the same file.
+3. Ask Razorpay whether it accepts a wand that throws fire.
 4. Add sharper photos of the wand to the product, and replace the illustrations in
    `app/assets/academy` with product photography. The page labels them as illustrations.
 5. Add the Instagram URL in `app/data/academy.ts`. The footer link appears once it is set.

@@ -81,7 +81,7 @@ export function Questions({product}: {product: GiftProduct | null}) {
       'What comes inside the box?',
       <p key="answer">
         {product?.included?.value ??
-          `${contents.map((item) => item.name).join(', ')}. The wand comes with flash paper and its USB charging cable.`}
+          `${contents.map((item) => item.name).join(', ')}. The wand comes with its USB charging cable. Flash paper is not included.`}
       </p>,
     ],
     [

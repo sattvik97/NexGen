@@ -1,7 +1,13 @@
 import {strict as assert} from 'node:assert';
 import {existsSync} from 'node:fs';
 import {test} from 'node:test';
-import {cardsPacked, contents, giftPath, spells} from '../data/academy.ts';
+import {
+  cardsPacked,
+  contents,
+  flashPaper,
+  giftPath,
+  spells,
+} from '../data/academy.ts';
 import type {CheckoutContext} from './checkout.ts';
 import {submitGift, type GiftResult} from './gift.ts';
 import {registerNumber} from './personalisation.ts';
@@ -156,6 +162,13 @@ void test('a refusal from Shopify is passed on to the customer', async () => {
 
 void test('the configured gift URL has a matching route file', () => {
   assert.ok(existsSync(`app/routes${giftPath}.tsx`));
+});
+
+void test('nobody is told that flash paper comes in the box', () => {
+  const wand = contents.find(({id}) => id === 'wand');
+  assert.match(wand?.line ?? '', /Flash paper is not\./);
+  assert.match(wand?.note ?? '', /Flash paper not included/);
+  assert.match(flashPaper, /^No\./);
 });
 
 void test('the page says how many spell cards are really in the box', () => {

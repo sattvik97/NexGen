@@ -188,8 +188,8 @@ const items: GiftItem[] = [
   {
     id: 'wand',
     name: 'The Magical Wand',
-    line: 'Press the trigger and it throws a ball of real fire. Flash paper and a USB charging cable are included. An adult always needs to be in charge.',
-    note: 'With flash paper and USB cable',
+    line: 'Load it with flash paper, press the trigger and it throws a ball of real fire. A USB charging cable is included. Flash paper is not. An adult always needs to be in charge.',
+    note: 'With USB cable. Flash paper not included',
     packed: true,
   },
   {
@@ -248,11 +248,12 @@ export const firing = [
 ];
 
 /**
- * Say whether flash paper comes in the box, how many shots it gives and where to
- * buy more. The question appears on the page once this is filled in.
+ * Flash paper is made of nitrocellulose, which PESO lists as an explosive. Keep it
+ * out of the box unless PESO has approved it. If that changes, also update the wand
+ * in `items`, the page copy that says it is not included, and the Shopify product.
  */
 export const flashPaper =
-  'Yes. There is some in the box, so the wand can be fired once the paper is dry.';
+  'No. The wand needs flash paper to throw fire, so you will have to get some separately. We do not sell it.';
 
 /**
  * Mirrors the shipping and refund policies published in Shopify. Shown only when

@@ -300,9 +300,9 @@ export function GiftForm({
           <p className="ac-warning">
             <Flame size={22} aria-hidden="true" />
             <span>
-              This wand throws real fire. It is not for young children. An adult
-              must be in charge every time, following the instructions supplied
-              with it.
+              This wand throws real fire. It needs flash paper to do it, which
+              is not included. It is not for young children. An adult must be in
+              charge every time, following the instructions supplied with it.
             </span>
           </p>
 

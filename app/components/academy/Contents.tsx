@@ -47,9 +47,7 @@ export function Contents() {
         aria-labelledby="inside-title"
       >
         <header>
-          <h2 id="inside-title">
-            Everything You Need For Your First Magical Adventure.
-          </h2>
+          <h2 id="inside-title">Everything Waiting For Them Inside The Box.</h2>
           <p className="ac-concept">
             Illustrations. The real wand and box look different.
           </p>

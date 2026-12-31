@@ -49,7 +49,8 @@ export function WandReveal({product}: {product: GiftProduct | null}) {
       </div>
       <div className="ac-wand-copy">
         <p className="ac-lead">
-          More than a wand. Press the trigger and it throws real fire.
+          More than a wand. Load it with flash paper, press the trigger and it
+          throws real fire.
         </p>
         <p className="ac-concept">
           Illustration. The real wand looks different.{' '}
